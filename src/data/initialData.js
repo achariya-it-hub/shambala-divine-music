@@ -1,4 +1,7 @@
 // Initial Divine Songs, Podcasts, Daily Meditation Tracks, & Live Audio Streams
+import { IMPORTED_PLAYLISTS, IMPORTED_CATEGORIES, IMPORTED_SONGS } from './importedCatalog';
+
+export { IMPORTED_PLAYLISTS, IMPORTED_CATEGORIES };
 
 export const DAILY_MEDITATION_SCHEDULE = [
   {
@@ -171,7 +174,8 @@ Rama Narayanam Janaki Vallabham
 
 Kaun Kehta Hai Bhagwan Aate Nahi
 Tum Meera Ke Jaise Bulate Nahi`
-  }
+  },
+  ...IMPORTED_SONGS
 ];
 
 export const INITIAL_PODCASTS = [

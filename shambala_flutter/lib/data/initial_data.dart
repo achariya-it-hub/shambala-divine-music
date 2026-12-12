@@ -2,6 +2,9 @@ import '../models/song.dart';
 import '../models/meditation.dart';
 import '../models/podcast.dart';
 import '../models/live_stream.dart';
+import 'imported_catalog.dart';
+
+export 'imported_catalog.dart';
 
 final List<MeditationTrack> initialMeditationSchedule = [
   MeditationTrack(
@@ -168,6 +171,7 @@ Rama Narayanam Janaki Vallabham
 Kaun Kehta Hai Bhagwan Aate Nahi
 Tum Meera Ke Jaise Bulate Nahi''',
   ),
+  ...importedSongs,
 ];
 
 final List<PodcastShow> initialPodcasts = [

@@ -20,6 +20,10 @@ import {
 export const HomeView = () => {
   const { 
     songs, 
+    playlists,
+    categories: ctxCategories,
+    selectedCategory,
+    setSelectedCategory,
     currentTrack, 
     isPlaying, 
     playTrack, 
@@ -34,25 +38,36 @@ export const HomeView = () => {
     liveFeed
   } = useMusic();
 
-  const [selectedCategory, setSelectedCategory] = useState('All');
   const [activeSlide, setActiveSlide] = useState(0);
+  const [showAllPlaylists, setShowAllPlaylists] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(40);
 
-  const categories = ['All', 'Mantras', 'Bhajans', 'Chants', 'Ambient', 'Instrumental'];
+  const categories = ['All', ...(ctxCategories || ['Mantras', 'Bhajans', 'Chants', 'Ambient', 'Instrumental'])];
+
+  useEffect(() => {
+    setVisibleCount(40);
+  }, [selectedCategory, activeSearch]);
 
   // Current day's meditation track (0 = Sunday -> dayIndex 7, 1 = Monday -> dayIndex 1, etc.)
   const dayOfWeek = new Date().getDay();
   const targetDayIdx = dayOfWeek === 0 ? 7 : dayOfWeek;
   const todaysMeditation = meditationSchedule.find((m) => m.dayIndex === targetDayIdx) || meditationSchedule[0];
 
-  // Featured Explore Collections (Grid cards from Reference Image 2 Screen 3)
-  const exploreCollections = [
-    { title: 'Devi Chants', count: '128 Songs', cover: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80', cat: 'Chants' },
-    { title: 'Shiva Mantras', count: '96 Songs', cover: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80', cat: 'Mantras' },
-    { title: 'Vishnu Bhajans', count: '86 Songs', cover: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80', cat: 'Bhajans' },
-    { title: 'Ganesh Chants', count: '74 Songs', cover: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80', cat: 'Chants' },
-    { title: 'Meditation Music', count: '120 Songs', cover: 'https://images.unsplash.com/photo-1512438248247-f0f2a5a8b7f0?auto=format&fit=crop&w=800&q=80', cat: 'Ambient' },
-    { title: 'Healing Frequencies', count: '64 Songs', cover: 'https://images.unsplash.com/photo-1528319725582-ddc09f38b617?auto=format&fit=crop&w=800&q=80', cat: 'Ambient' },
-  ];
+  // Imported Playlists & Collections Grid
+  const allPlaylistCards = (playlists && playlists.length > 0)
+    ? playlists.map((pl) => ({
+        id: pl.id,
+        title: pl.name,
+        count: `${pl.songCount} ${pl.songCount === 1 ? 'Song' : 'Songs'}`,
+        songCount: pl.songCount,
+        cover: pl.cover || '/logo.png',
+        cat: pl.name
+      }))
+    : [
+        { title: 'Ganesh', count: '108 Songs', cover: '/logo.png', cat: 'Ganesh' },
+        { title: 'Mahalakshmi', count: '119 Songs', cover: '/logo.png', cat: 'Mahalakshmi' },
+      ];
+  const exploreCollections = showAllPlaylists ? allPlaylistCards : allPlaylistCards.slice(0, 12);
 
   // 4 Interactive Hero Slides
   const slides = [
@@ -274,46 +289,84 @@ export const HomeView = () => {
         </div>
       )}
 
-      {/* ── Explore Categories Grid (2-Column Artwork Tiles from Reference Image 2 Screen 3) ── */}
+      {/* ── Explore Playlists Grid (All 23 Imported Playlists) ── */}
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-heading font-extrabold text-xl text-white">
-            Explore Collections
+            Divine Playlists ({allPlaylistCards.length})
           </h3>
-          <span className="text-xs text-amber-400 font-bold cursor-pointer hover:underline">
-            See All
-          </span>
+          {allPlaylistCards.length > 12 && (
+            <button
+              type="button"
+              onClick={() => setShowAllPlaylists((prev) => !prev)}
+              className="text-xs text-amber-400 font-bold cursor-pointer hover:underline"
+            >
+              {showAllPlaylists ? 'Show Less' : `See All (${allPlaylistCards.length})`}
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
-          {exploreCollections.map((item, idx) => (
-            <div
-              key={idx}
-              onClick={() => setSelectedCategory(item.cat)}
-              className="collection-tile-overlay relative aspect-square rounded-2xl overflow-hidden shadow-lg border border-amber-500/30 cursor-pointer group hover:scale-105 transition-transform"
-            >
-              <img src={item.cover} alt={item.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-3">
-                <h4 className="text-white font-extrabold text-xs group-hover:text-amber-300 transition-colors">
-                  {item.title}
-                </h4>
-                <span className="text-[10px] text-slate-300 font-mono">{item.count}</span>
+          {exploreCollections.map((item, idx) => {
+            const isActivePl = selectedCategory === item.cat;
+            return (
+              <div
+                key={item.id || idx}
+                onClick={() => setSelectedCategory(isActivePl ? 'All' : item.cat)}
+                className={`collection-tile-overlay relative aspect-square rounded-2xl overflow-hidden shadow-lg border cursor-pointer group hover:scale-105 transition-transform ${
+                  isActivePl ? 'border-rose-500 ring-2 ring-rose-500/60' : 'border-amber-500/30'
+                }`}
+              >
+                <img
+                  src={item.cover}
+                  alt={item.title}
+                  loading="lazy"
+                  onError={(e) => { e.currentTarget.src = '/logo.png'; }}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent flex flex-col justify-end p-3">
+                  <h4 className="text-white font-extrabold text-xs group-hover:text-amber-300 transition-colors truncate">
+                    {item.title}
+                  </h4>
+                  <span className="text-[10px] text-slate-300 font-mono">{item.count}</span>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
 
-      {/* ── Divine Song Track List (My Library from Reference Image 1 Screen 2 & Image 2 Screen 5) ── */}
+      {/* ── Divine Song Track List ── */}
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-heading font-extrabold text-xl text-white">
-            My Library & Divine Songs ({filteredSongs.length})
+            {selectedCategory === 'All' ? 'All Divine Songs' : `${selectedCategory} Playlist`} ({filteredSongs.length})
           </h3>
+          <div className="flex items-center gap-3">
+            {filteredSongs.length > 0 && (
+              <button
+                type="button"
+                onClick={() => playTrack(filteredSongs[0], filteredSongs)}
+                className="px-4 py-1.5 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1.5 shadow cursor-pointer"
+              >
+                <Play className="w-3.5 h-3.5 fill-white" />
+                <span>Play Playlist</span>
+              </button>
+            )}
+            {selectedCategory !== 'All' && (
+              <button
+                type="button"
+                onClick={() => setSelectedCategory('All')}
+                className="text-xs font-bold text-amber-400 hover:underline cursor-pointer"
+              >
+                Show All Songs
+              </button>
+            )}
+          </div>
         </div>
 
         <div className="space-y-3">
-          {filteredSongs.map((song, idx) => {
+          {filteredSongs.slice(0, visibleCount).map((song, idx) => {
             const isThisPlaying = currentTrack?.id === song.id && isPlaying;
             const isDownloaded = downloadedTrackIds.includes(song.id);
             const isSelected = currentTrack?.id === song.id;
@@ -345,8 +398,10 @@ export const HomeView = () => {
 
                   <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-amber-500/30 shadow-md">
                     <img 
-                      src={song.cover} 
-                      alt={song.title} 
+                      src={song.cover || '/logo.png'} 
+                      alt={song.title}
+                      loading="lazy"
+                      onError={(e) => { e.currentTarget.src = '/logo.png'; }}
                       className="w-full h-full object-cover"
                     />
                     <div className={`absolute inset-0 bg-black/45 flex items-center justify-center transition-opacity ${
@@ -405,6 +460,18 @@ export const HomeView = () => {
             );
           })}
         </div>
+
+        {filteredSongs.length > visibleCount && (
+          <div className="pt-4 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setVisibleCount((prev) => prev + 60)}
+              className="px-6 py-2.5 rounded-full pill-solar-yellow text-slate-950 font-extrabold text-xs shadow-lg hover:scale-105 transition-transform cursor-pointer"
+            >
+              Load More Songs ({filteredSongs.length - visibleCount} remaining)
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

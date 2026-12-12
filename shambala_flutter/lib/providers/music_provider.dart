@@ -25,6 +25,7 @@ class MusicProvider extends ChangeNotifier with WidgetsBindingObserver {
 
   // Datasets
   List<Song> songs = List.from(initialSongs);
+  List<ImportedPlaylist> playlists = List.from(importedPlaylists);
   List<PodcastShow> podcasts = List.from(initialPodcasts);
   LiveStreamFeed liveFeed = initialLiveFeed;
   List<MeditationTrack> meditationSchedule = List.from(initialMeditationSchedule);

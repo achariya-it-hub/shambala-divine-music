@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
-import { INITIAL_SONGS, INITIAL_PODCASTS, LIVE_AUDIO_FEED, DAILY_MEDITATION_SCHEDULE } from '../data/initialData';
+import { INITIAL_SONGS, INITIAL_PODCASTS, LIVE_AUDIO_FEED, DAILY_MEDITATION_SCHEDULE, IMPORTED_PLAYLISTS, IMPORTED_CATEGORIES } from '../data/initialData';
 import { saveOfflineTrack, getOfflineTracks, removeOfflineTrack, isTrackDownloaded } from '../services/db';
 import { audioSynth } from '../services/audioSynth';
 import { uploadToR2, getAudioMetadata, getRecommendedR2CorsRule } from '../services/r2Upload';
@@ -13,14 +13,22 @@ export const MusicProvider = ({ children }) => {
     if (!saved) return INITIAL_SONGS;
     try {
       const parsed = JSON.parse(saved);
-      if (!parsed.some((s) => s.audioUrl && s.audioUrl.includes('mahalakshmi'))) {
+      if (!Array.isArray(parsed) || !parsed.some((s) => s.audioUrl && s.audioUrl.includes('mahalakshmi'))) {
         return INITIAL_SONGS;
+      }
+      // Migrate existing users seamlessly to include all 600 imported xmenschool songs
+      if (!parsed.some((s) => s.id && String(s.id).startsWith('xmen-'))) {
+        const existingIds = new Set(parsed.map((s) => s.id));
+        return [...parsed, ...INITIAL_SONGS.filter((s) => !existingIds.has(s.id))];
       }
       return parsed;
     } catch (e) {
       return INITIAL_SONGS;
     }
   });
+
+  const [playlists] = useState(IMPORTED_PLAYLISTS);
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
   const [podcasts, setPodcasts] = useState(() => {
     const saved = localStorage.getItem('shambala_podcasts');
@@ -60,10 +68,20 @@ export const MusicProvider = ({ children }) => {
     }
   });
 
-  // Dynamic Categories State
+  // Dynamic Categories State (All 23 imported playlists + core categories)
+  const defaultCategories = Array.from(new Set([...IMPORTED_CATEGORIES, 'Mantras', 'Bhajans', 'Ambient', 'Chants', 'Instrumental']));
   const [categories, setCategories] = useState(() => {
     const saved = localStorage.getItem('shambala_categories');
-    return saved ? JSON.parse(saved) : ['Mantras', 'Bhajans', 'Ambient', 'Chants', 'Instrumental'];
+    if (!saved) return defaultCategories;
+    try {
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed) || !parsed.includes('Ganesh')) {
+        return Array.from(new Set([...defaultCategories, ...(Array.isArray(parsed) ? parsed : [])]));
+      }
+      return parsed;
+    } catch {
+      return defaultCategories;
+    }
   });
 
   // Real-Time User Analytics State
@@ -1189,6 +1207,9 @@ export const MusicProvider = ({ children }) => {
         queue,
         queueIndex,
         // Navigation & UI state
+        playlists,
+        selectedCategory,
+        setSelectedCategory,
         currentView,
         setCurrentView,
         showLyrics,

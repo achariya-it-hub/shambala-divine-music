@@ -54,8 +54,8 @@ flutter clean
 flutter pub get
 flutter precache --ios
 
-echo "🔨 Generating iOS Release Pods & Workspace (v1.1.1 build 12)..."
-flutter build ios --release --no-codesign --build-name=1.1.1 --build-number=12
+echo "🔨 Generating iOS Release Pods & Workspace (v1.2.0 build 13)..."
+flutter build ios --release --no-codesign --build-name=1.2.0 --build-number=13
 
 echo ""
 echo "========================================================"

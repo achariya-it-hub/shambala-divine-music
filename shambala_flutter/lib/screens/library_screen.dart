@@ -16,6 +16,8 @@ class LibraryScreen extends StatefulWidget {
 
 class _LibraryScreenState extends State<LibraryScreen> {
   late String _selectedTab;
+  String _selectedPlaylistFilter = 'All';
+  int _visibleLimit = 50;
 
   @override
   void initState() {
@@ -37,12 +39,14 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final tabs = ['Songs', 'Playlists', 'Favorites', 'History'];
     final canPop = Navigator.canPop(context);
 
-    // Filter displayed songs based on selected tab
+    // Filter displayed songs based on selected tab & playlist filter
     List<Song> displayedSongs = provider.songs;
     if (_selectedTab == 'Favorites') {
       displayedSongs = provider.songs.where((s) => s.isLiked).toList();
     } else if (_selectedTab == 'History') {
-      displayedSongs = provider.songs.take(5).toList(); // Recent play queue
+      displayedSongs = provider.songs.take(15).toList();
+    } else if (_selectedPlaylistFilter != 'All') {
+      displayedSongs = provider.songs.where((s) => s.category == _selectedPlaylistFilter).toList();
     }
 
     Widget content = SingleChildScrollView(
@@ -54,16 +58,22 @@ class _LibraryScreenState extends State<LibraryScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                _selectedTab == 'Favorites'
-                    ? 'My Favorites'
-                    : (_selectedTab == 'Playlists'
-                        ? 'Devotional Playlists'
-                        : (_selectedTab == 'History' ? 'Listening History' : 'My Library')),
-                style: GoogleFonts.lexendDeca(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: textColor,
+              Expanded(
+                child: Text(
+                  _selectedTab == 'Favorites'
+                      ? 'My Favorites'
+                      : (_selectedTab == 'Playlists'
+                          ? 'Divine Playlists (${provider.playlists.length})'
+                          : (_selectedTab == 'History'
+                              ? 'Listening History'
+                              : (_selectedPlaylistFilter == 'All' ? 'My Library' : _selectedPlaylistFilter))),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.lexendDeca(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w800,
+                    color: textColor,
+                  ),
                 ),
               ),
               Container(
@@ -95,7 +105,11 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 return Padding(
                   padding: const EdgeInsets.only(right: 10),
                   child: GestureDetector(
-                    onTap: () => setState(() => _selectedTab = tab),
+                    onTap: () => setState(() {
+                      _selectedTab = tab;
+                      if (tab != 'Songs') _selectedPlaylistFilter = 'All';
+                      _visibleLimit = 50;
+                    }),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
@@ -137,53 +151,47 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ),
           const SizedBox(height: 24),
 
-          // Render Playlists Grid if Playlists tab is selected
+          // Render All 23 Imported Playlists Grid if Playlists tab is selected
           if (_selectedTab == 'Playlists') ...[
-            GridView.count(
+            GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              crossAxisCount: 2,
-              childAspectRatio: 0.85,
-              crossAxisSpacing: 14,
-              mainAxisSpacing: 14,
-              children: [
-                _buildPlaylistCard(
-                  title: 'Morning Chants',
-                  subtitle: '12 Divine Mantras',
-                  coverUrl: 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=400&q=80',
-                  color: const Color(0xFFF59E0B),
+              itemCount: provider.playlists.length,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                childAspectRatio: 0.85,
+                crossAxisSpacing: 14,
+                mainAxisSpacing: 14,
+              ),
+              itemBuilder: (context, idx) {
+                final pl = provider.playlists[idx];
+                final palette = [
+                  const Color(0xFFF59E0B),
+                  const Color(0xFFE11D48),
+                  const Color(0xFF9333EA),
+                  const Color(0xFF2563EB),
+                  const Color(0xFF10B981),
+                ];
+                return _buildPlaylistCard(
+                  title: pl.name,
+                  subtitle: '${pl.songCount} ${pl.songCount == 1 ? "Song" : "Songs"}',
+                  coverUrl: pl.coverUrl,
+                  color: palette[idx % palette.length],
                   textColor: textColor,
                   subtitleColor: subtitleColor,
-                  onTap: () => provider.playTrack(provider.songs.first),
-                ),
-                _buildPlaylistCard(
-                  title: 'Shiv Tandav & Stotrams',
-                  subtitle: '8 Powerful Hymns',
-                  coverUrl: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=400&q=80',
-                  color: const Color(0xFF9333EA),
-                  textColor: textColor,
-                  subtitleColor: subtitleColor,
-                  onTap: () => provider.playTrack(provider.songs[1]),
-                ),
-                _buildPlaylistCard(
-                  title: 'Night Meditation Soundscapes',
-                  subtitle: 'Deep Alpha Frequency',
-                  coverUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=400&q=80',
-                  color: const Color(0xFF2563EB),
-                  textColor: textColor,
-                  subtitleColor: subtitleColor,
-                  onTap: () => provider.playTrack(provider.songs[2]),
-                ),
-                _buildPlaylistCard(
-                  title: 'Krishna Flute Bliss',
-                  subtitle: 'Peaceful Vrindavan Melodies',
-                  coverUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=400&q=80',
-                  color: const Color(0xFF10B981),
-                  textColor: textColor,
-                  subtitleColor: subtitleColor,
-                  onTap: () => provider.playTrack(provider.songs[3]),
-                ),
-              ],
+                  onTap: () {
+                    final plSongs = provider.songs.where((s) => s.category == pl.name).toList();
+                    setState(() {
+                      _selectedPlaylistFilter = pl.name;
+                      _selectedTab = 'Songs';
+                      _visibleLimit = 50;
+                    });
+                    if (plSongs.isNotEmpty) {
+                      provider.playTrack(plSongs.first, plSongs);
+                    }
+                  },
+                );
+              },
             ),
           ] else if (displayedSongs.isEmpty) ...[
             Container(
@@ -214,11 +222,34 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
             ),
           ] else ...[
-            // Track List Items
+            if (_selectedPlaylistFilter != 'All' && _selectedTab == 'Songs')
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Showing $_selectedPlaylistFilter Playlist',
+                      style: GoogleFonts.lexendDeca(fontSize: 12, fontWeight: FontWeight.w700, color: subtitleColor),
+                    ),
+                    GestureDetector(
+                      onTap: () => setState(() {
+                        _selectedPlaylistFilter = 'All';
+                        _visibleLimit = 50;
+                      }),
+                      child: Text(
+                        'Show All Songs',
+                        style: GoogleFonts.lexendDeca(fontSize: 12, fontWeight: FontWeight.w800, color: crimsonColor),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            // Track List Items (Paginated for 60fps performance)
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: displayedSongs.length,
+              itemCount: displayedSongs.length > _visibleLimit ? _visibleLimit : displayedSongs.length,
               separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, idx) {
                 final song = displayedSongs[idx];
@@ -316,6 +347,25 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 );
               },
             ),
+            if (displayedSongs.length > _visibleLimit)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Center(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: primaryColor,
+                      foregroundColor: const Color(0xFF1E1B4B),
+                      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    ),
+                    onPressed: () => setState(() => _visibleLimit += 60),
+                    child: Text(
+                      'Load More Songs (${displayedSongs.length - _visibleLimit} remaining)',
+                      style: GoogleFonts.lexendDeca(fontSize: 12, fontWeight: FontWeight.w800),
+                    ),
+                  ),
+                ),
+              ),
           ],
           const SizedBox(height: 100),
         ],

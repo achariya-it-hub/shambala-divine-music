@@ -10,6 +10,18 @@ export default defineConfig({
   server: {
     port: 3000,
     open: true,
+    proxy: {
+      '/xmen_media': {
+        target: 'http://xmenschool.com/music_app',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/xmen_media/, '')
+      },
+      '/xmen_api': {
+        target: 'http://xmenschool.com/music_app',
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/xmen_api/, '')
+      }
+    },
     watch: {
       ignored: ['**/shambala_flutter/**']
     }

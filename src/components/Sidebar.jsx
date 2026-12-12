@@ -18,6 +18,9 @@ export const Sidebar = () => {
   const { 
     currentView, 
     setCurrentView, 
+    playlists,
+    selectedCategory,
+    setSelectedCategory,
     downloadedTrackIds, 
     triggerMeditationSimulation,
     isOfflineMode,
@@ -90,34 +93,54 @@ export const Sidebar = () => {
           })}
         </nav>
 
-        {/* Playlists Menu */}
+        {/* Playlists Menu (All 23 Imported Playlists) */}
         <div className="px-2 pt-3 border-t border-amber-500/20">
-          <h2 className="text-xs font-extrabold text-amber-400 tracking-widest uppercase mb-3 flex items-center gap-2">
-            <Music2 className="w-4 h-4 text-amber-400" />
-            <span>Divine Playlists</span>
-          </h2>
-          <div className="flex flex-col gap-2.5 text-xs text-slate-300 font-bold">
-            <button 
-              onClick={() => setCurrentView('home')}
-              className="text-left hover:text-rose-500 hover:translate-x-1 transition-all flex items-center gap-3 py-1 cursor-pointer"
-            >
-              <Heart className="w-4 h-4 text-rose-500 fill-rose-500 flex-shrink-0" />
-              <span>Liked Divine Chants</span>
-            </button>
-            <button 
-              onClick={() => setCurrentView('home')}
-              className="text-left hover:text-amber-400 hover:translate-x-1 transition-all flex items-center gap-3 py-1 cursor-pointer"
-            >
-              <Flame className="w-4 h-4 text-orange-400 flex-shrink-0" />
-              <span>528Hz Solfeggio Miracles</span>
-            </button>
-            <button 
-              onClick={() => setCurrentView('home')}
-              className="text-left hover:text-amber-400 hover:translate-x-1 transition-all flex items-center gap-3 py-1 cursor-pointer"
-            >
-              <Sparkles className="w-4 h-4 text-purple-400 flex-shrink-0" />
-              <span>Morning Vedic Mantras</span>
-            </button>
+          <div className="flex items-center justify-between mb-3">
+            <h2 className="text-xs font-extrabold text-amber-400 tracking-widest uppercase flex items-center gap-2">
+              <Music2 className="w-4 h-4 text-amber-400" />
+              <span>Playlists ({playlists?.length || 0})</span>
+            </h2>
+            {selectedCategory !== 'All' && (
+              <button
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setCurrentView('home');
+                }}
+                className="text-[10px] font-bold text-rose-400 hover:underline cursor-pointer"
+              >
+                All
+              </button>
+            )}
+          </div>
+          <div className="flex flex-col gap-1.5 text-xs text-slate-300 font-bold max-h-60 overflow-y-auto pr-1">
+            {(playlists || []).map((pl) => {
+              const isSelected = currentView === 'home' && selectedCategory === pl.name;
+              return (
+                <button
+                  key={pl.id}
+                  onClick={() => {
+                    setSelectedCategory(pl.name);
+                    setCurrentView('home');
+                  }}
+                  className={`text-left transition-all flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl cursor-pointer ${
+                    isSelected
+                      ? 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
+                      : 'hover:bg-white/5 hover:text-amber-400'
+                  }`}
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <img
+                      src={pl.cover || '/logo.png'}
+                      alt={pl.name}
+                      onError={(e) => { e.currentTarget.src = '/logo.png'; }}
+                      className="w-6 h-6 rounded-lg object-cover border border-amber-400/30 flex-shrink-0"
+                    />
+                    <span className="truncate">{pl.name}</span>
+                  </div>
+                  <span className="text-[10px] font-mono opacity-75 flex-shrink-0">{pl.songCount}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

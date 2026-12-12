@@ -18,58 +18,29 @@ class ExploreScreen extends StatelessWidget {
     final subtitleColor = provider.themeSubtitle;
     final cardBgColor = provider.themeSurfaceBg;
 
-    final filterPills = ['All', 'Mantras', 'Bhajans', 'Slokas', 'Chants'];
-
-    final exploreGrid = [
-      {
-        'title': 'Devi Chants',
-        'count': '128 Songs',
-        'cover': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-        'cat': 'Chants',
-      },
-      {
-        'title': 'Shiva Mantras',
-        'count': '96 Songs',
-        'cover': 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80',
-        'cat': 'Mantras',
-      },
-      {
-        'title': 'Vishnu Bhajans',
-        'count': '86 Songs',
-        'cover': 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
-        'cat': 'Bhajans',
-      },
-      {
-        'title': 'Ganesh Chants',
-        'count': '74 Songs',
-        'cover': 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80',
-        'cat': 'Chants',
-      },
-      {
-        'title': 'Meditation Music',
-        'count': '120 Songs',
-        'cover': 'https://images.unsplash.com/photo-1512438248247-f0f2a5a8b7f0?auto=format&fit=crop&w=800&q=80',
-        'cat': 'Ambient',
-      },
-      {
-        'title': 'Healing Frequencies',
-        'count': '64 Songs',
-        'cover': 'https://images.unsplash.com/photo-1528319725582-ddc09f38b617?auto=format&fit=crop&w=800&q=80',
-        'cat': 'Ambient',
-      },
-      {
-        'title': 'Morning Chants',
-        'count': '92 Songs',
-        'cover': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-        'cat': 'Chants',
-      },
-      {
-        'title': 'Night Meditation',
-        'count': '58 Songs',
-        'cover': 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80',
-        'cat': 'Ambient',
-      },
+    final filterPills = [
+      'All',
+      ...provider.playlists.map((pl) => pl.name),
     ];
+
+    final exploreGrid = provider.playlists
+        .map((pl) => {
+              'title': pl.name,
+              'count': '${pl.songCount} ${pl.songCount == 1 ? "Song" : "Songs"}',
+              'cover': pl.coverUrl,
+              'cat': pl.name,
+            })
+        .toList();
+
+    final matchingSongs = provider.songs.where((s) {
+      final q = provider.searchQuery.trim().toLowerCase();
+      final matchSearch = q.isEmpty ||
+          s.title.toLowerCase().contains(q) ||
+          s.artist.toLowerCase().contains(q) ||
+          s.category.toLowerCase().contains(q);
+      final matchCat = provider.selectedCategory == 'All' || s.category == provider.selectedCategory;
+      return matchSearch && matchCat;
+    }).toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -192,7 +163,14 @@ class ExploreScreen extends StatelessWidget {
             itemBuilder: (context, idx) {
               final item = exploreGrid[idx];
               return GestureDetector(
-                onTap: () => provider.setCategory(item['cat'] as String),
+                onTap: () {
+                  final catName = item['cat'] as String;
+                  provider.setCategory(catName);
+                  final plSongs = provider.songs.where((s) => s.category == catName).toList();
+                  if (plSongs.isNotEmpty) {
+                    provider.playTrack(plSongs.first, plSongs);
+                  }
+                },
                 child: Container(
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
@@ -258,6 +236,116 @@ class ExploreScreen extends StatelessWidget {
               );
             },
           ),
+
+          if (provider.selectedCategory != 'All' || provider.searchQuery.trim().isNotEmpty) ...[
+            const SizedBox(height: 28),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    provider.selectedCategory == 'All'
+                        ? 'Search Results (${matchingSongs.length})'
+                        : '${provider.selectedCategory} Songs (${matchingSongs.length})',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.lexendDeca(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w800,
+                      color: textColor,
+                    ),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => provider.setCategory('All'),
+                  child: Text(
+                    'Clear Filter',
+                    style: GoogleFonts.lexendDeca(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: provider.themeSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: matchingSongs.length > 120 ? 120 : matchingSongs.length,
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
+              itemBuilder: (context, idx) {
+                final song = matchingSongs[idx];
+                final isCurrent = provider.currentTrack?.id == song.id;
+                return GestureDetector(
+                  onTap: () => provider.playTrack(song, matchingSongs),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: cardBgColor,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                        color: isCurrent ? provider.themeSecondary : primaryColor.withValues(alpha: 0.22),
+                        width: isCurrent ? 1.8 : 1.0,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(12),
+                          child: Image.network(
+                            song.coverUrl,
+                            width: 46,
+                            height: 46,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: 46,
+                              height: 46,
+                              color: cardBgColor,
+                              child: const Center(child: Text('🕉️', style: TextStyle(fontSize: 18))),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                song.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.lexendDeca(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: isCurrent ? provider.themeSecondary : textColor,
+                                ),
+                              ),
+                              Text(
+                                song.artist,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: GoogleFonts.lexendDeca(
+                                  fontSize: 11,
+                                  color: subtitleColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          (isCurrent && provider.isPlaying) ? LucideIcons.pauseCircle : LucideIcons.playCircle,
+                          color: provider.themeSecondary,
+                          size: 24,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
           const SizedBox(height: 100),
         ],
       ),

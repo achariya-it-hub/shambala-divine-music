@@ -61,10 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final quickPills = [
       {'name': 'All', 'icon': LucideIcons.disc},
-      {'name': 'Bhajans', 'icon': LucideIcons.flower2},
-      {'name': 'Mantras', 'icon': LucideIcons.sparkles},
-      {'name': 'Chants', 'icon': LucideIcons.flame},
-      {'name': 'Ambient', 'icon': LucideIcons.sun},
+      ...provider.playlists.map((pl) => {'name': pl.name, 'icon': LucideIcons.music}),
       {'name': 'Podcasts', 'icon': LucideIcons.podcast},
     ];
 
@@ -116,28 +113,17 @@ class _HomeScreenState extends State<HomeScreen> {
       },
     ];
 
-    final popularPlaylists = [
-      {
-        'title': 'Devi Chants',
-        'count': '128 Songs',
-        'cover': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-      },
-      {
-        'title': 'Shiva Mantras',
-        'count': '96 Songs',
-        'cover': 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80',
-      },
-      {
-        'title': 'Vishnu Bhajans',
-        'count': '86 Songs',
-        'cover': 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
-      },
-      {
-        'title': 'Ganesh Chants',
-        'count': '74 Songs',
-        'cover': 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80',
-      },
-    ];
+    final popularPlaylists = provider.playlists
+        .map((pl) => {
+              'title': pl.name,
+              'count': '${pl.songCount} ${pl.songCount == 1 ? "Song" : "Songs"}',
+              'cover': pl.coverUrl,
+            })
+        .toList();
+
+    final filteredHomeSongs = provider.selectedCategory == 'All'
+        ? provider.songs
+        : provider.songs.where((s) => s.category == provider.selectedCategory).toList();
 
     final continueTrack = provider.songs.first;
 
@@ -514,19 +500,22 @@ class _HomeScreenState extends State<HomeScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Explore Collections',
+                'Divine Playlists (${popularPlaylists.length})',
                 style: GoogleFonts.lexendDeca(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: textColor,
                 ),
               ),
-              Text(
-                'See All >',
-                style: GoogleFonts.lexendDeca(
-                  fontSize: 12,
-                  fontWeight: FontWeight.bold,
-                  color: crimsonColor,
+              GestureDetector(
+                onTap: () => provider.setCategory('All'),
+                child: Text(
+                  provider.selectedCategory == 'All' ? 'Swipe >' : 'Reset All',
+                  style: GoogleFonts.lexendDeca(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: crimsonColor,
+                  ),
                 ),
               ),
             ],
@@ -541,14 +530,23 @@ class _HomeScreenState extends State<HomeScreen> {
               separatorBuilder: (_, __) => const SizedBox(width: 14),
               itemBuilder: (context, idx) {
                 final pl = popularPlaylists[idx];
-                return Container(
+                final isSelectedPl = provider.selectedCategory == pl['title'];
+                return GestureDetector(
+                  onTap: () {
+                    provider.setCategory(pl['title']!);
+                    final plSongs = provider.songs.where((s) => s.category == pl['title']).toList();
+                    if (plSongs.isNotEmpty) {
+                      provider.playTrack(plSongs.first, plSongs);
+                    }
+                  },
+                  child: Container(
                   width: 135,
                   decoration: BoxDecoration(
                     color: cardBgColor,
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(
-                      color: const Color(0x22F59E0B),
-                      width: 1.0,
+                      color: isSelectedPl ? crimsonColor : const Color(0x22F59E0B),
+                      width: isSelectedPl ? 2.0 : 1.0,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -604,9 +602,120 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ],
                   ),
+                ),
                 );
               },
             ),
+          ),
+          const SizedBox(height: 28),
+
+          // ── Songs List Section on Home ──
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Expanded(
+                child: Text(
+                  provider.selectedCategory == 'All'
+                      ? 'Featured & Imported Songs (${filteredHomeSongs.length})'
+                      : '${provider.selectedCategory} (${filteredHomeSongs.length})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.lexendDeca(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: textColor,
+                  ),
+                ),
+              ),
+              if (provider.selectedCategory != 'All')
+                GestureDetector(
+                  onTap: () => provider.setCategory('All'),
+                  child: Text(
+                    'Show All',
+                    style: GoogleFonts.lexendDeca(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: crimsonColor,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          ListView.separated(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: filteredHomeSongs.length > 25 ? 25 : filteredHomeSongs.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 10),
+            itemBuilder: (context, idx) {
+              final song = filteredHomeSongs[idx];
+              final isCurrent = provider.currentTrack?.id == song.id;
+              return GestureDetector(
+                onTap: () => provider.playTrack(song, filteredHomeSongs),
+                child: Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: cardBgColor,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: isCurrent ? crimsonColor : primaryColor.withValues(alpha: 0.22),
+                      width: isCurrent ? 1.8 : 1.0,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: Image.network(
+                          song.coverUrl,
+                          width: 46,
+                          height: 46,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            width: 46,
+                            height: 46,
+                            color: isDark ? const Color(0xFF2A244D) : const Color(0xFFFFF0DF),
+                            child: const Center(child: Text('🕉️', style: TextStyle(fontSize: 18))),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              song.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.lexendDeca(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: isCurrent ? crimsonColor : textColor,
+                              ),
+                            ),
+                            Text(
+                              song.artist,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: GoogleFonts.lexendDeca(
+                                fontSize: 11,
+                                color: subtitleColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        (isCurrent && provider.isPlaying) ? LucideIcons.pauseCircle : LucideIcons.playCircle,
+                        color: crimsonColor,
+                        size: 24,
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
           const SizedBox(height: 100),
         ],
