@@ -11,6 +11,7 @@ import { MeditationModal } from './components/MeditationModal';
 import { AuthModal } from './components/AuthModal';
 
 import { HomeView } from './views/HomeView';
+import { PlaylistsView } from './views/PlaylistsView';
 import { PodcastView } from './views/PodcastView';
 import { LiveStreamView } from './views/LiveStreamView';
 import { ProfileView } from './views/ProfileView';
@@ -26,6 +27,8 @@ const AppContent = () => {
     switch (currentView) {
       case 'home':
         return <HomeView />;
+      case 'playlists':
+        return <PlaylistsView />;
       case 'podcasts':
         return <PodcastView />;
       case 'live':

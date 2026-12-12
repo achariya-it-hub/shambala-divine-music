@@ -2,6 +2,7 @@ import React from 'react';
 import { useMusic } from '../context/MusicContext';
 import { 
   Home, 
+  ListMusic,
   Radio, 
   Podcast, 
   Download, 
@@ -29,6 +30,7 @@ export const Sidebar = () => {
 
   const navItems = [
     { id: 'home', label: 'Home', icon: Home },
+    { id: 'playlists', label: 'Playlists', icon: ListMusic, badge: playlists?.length || 23, badgeColor: 'bg-amber-500' },
     { id: 'podcasts', label: 'Podcasts', icon: Podcast },
     { id: 'live', label: 'Live', icon: Radio, badge: 'LIVE', badgeColor: 'bg-rose-500' },
     { 

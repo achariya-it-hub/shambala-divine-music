@@ -31,6 +31,8 @@ import {
 export const ProfileView = () => {
   const { 
     songs,
+    playlists,
+    setCurrentView,
     downloadedTrackIds,
     theme, 
     appThemes,
@@ -80,7 +82,7 @@ export const ProfileView = () => {
 
   const menuItems = [
     { id: 'profile', title: 'My Profile', icon: User, onClick: openEditProfile },
-    { id: 'playlists', title: 'My Playlists', icon: ListMusic, badge: '12', onClick: () => showToast('🎵 12 Custom Playlists loaded') },
+    { id: 'playlists', title: 'My Playlists', icon: ListMusic, badge: String(playlists?.length || 23), onClick: () => setCurrentView('playlists') },
     { id: 'downloads', title: 'Downloads', icon: Download, badge: downloadedTrackIds.length || '24', onClick: () => showToast('📥 Offline Downloads ready') },
     { id: 'history', title: 'Listening History', icon: History, onClick: () => showToast('📜 Viewing listening history') },
     { id: 'favorites', title: 'Favorites', icon: Heart, badge: likedSongsCount || '48', onClick: () => showToast('❤️ Favorites list open') },

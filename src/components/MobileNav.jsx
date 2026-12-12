@@ -1,13 +1,14 @@
 import React from 'react';
 import { useMusic } from '../context/MusicContext';
-import { Home, Podcast, Radio, Download, ShieldCheck, User } from 'lucide-react';
+import { Home, ListMusic, Podcast, Radio, Download, ShieldCheck, User } from 'lucide-react';
 
 export const MobileNav = () => {
-  const { currentView, setCurrentView, downloadedTrackIds, isAdminAuthenticated } = useMusic();
+  const { currentView, setCurrentView, playlists, downloadedTrackIds, isAdminAuthenticated } = useMusic();
 
   const navItems = [
     { id: 'home', label: 'Home', icon: Home },
-    { id: 'podcasts', label: 'Explore', icon: Podcast },
+    { id: 'playlists', label: 'Playlists', icon: ListMusic, badge: playlists?.length || 23 },
+    { id: 'podcasts', label: 'Podcasts', icon: Podcast },
     { id: 'live', label: 'Live', icon: Radio, badge: 'LIVE' },
     { 
       id: 'offline', 

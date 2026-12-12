@@ -382,10 +382,10 @@ export const MusicProvider = ({ children }) => {
   const getViewFromHash = () => {
     const hash = window.location.hash.replace('#/', '').replace('#', '').toLowerCase();
     const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase();
-    if (['admin', 'podcasts', 'live', 'offline', 'profile'].includes(hash)) {
+    if (['admin', 'playlists', 'podcasts', 'live', 'offline', 'profile'].includes(hash)) {
       return hash;
     }
-    if (['admin', 'podcasts', 'live', 'offline', 'profile'].includes(path)) {
+    if (['admin', 'playlists', 'podcasts', 'live', 'offline', 'profile'].includes(path)) {
       return path;
     }
     return 'home';
@@ -582,6 +582,23 @@ export const MusicProvider = ({ children }) => {
     };
 
     const handleError = (e) => {
+      const fb =
+        currentTrack?.fallbackAudioUrl ||
+        (currentTrack?.category === 'Ganesh'
+          ? '/ganesha_tapas_10.mp3'
+          : currentTrack?.category === 'Mahalakshmi'
+            ? '/mahalakshmi_tapas.mp3'
+            : currentTrack?.category === 'Vishnu'
+              ? 'https://happyshambala.org/audio_tracks/1790763407703_1_Vishnu_Tapas.mp3'
+              : '/meditation_monday.mp3');
+      if (fb && !audio.src.endsWith(fb) && audio.src !== fb) {
+        console.warn('Primary audio URL returned 404 on upstream, switching to Shambala cloud fallback:', fb);
+        audio.src = fb;
+        if (isPlaying) {
+          audio.play().catch(() => audioSynth.playDivineSoundscape('om_528'));
+        }
+        return;
+      }
       console.warn('Audio playback error on external URL, switching to divine synth fallback...', e);
       if (isPlaying) {
         audioSynth.playDivineSoundscape('om_528');

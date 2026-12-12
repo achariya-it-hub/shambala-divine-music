@@ -479,7 +479,7 @@ export const AdminPanel = () => {
         {[
           { id: 'analytics', label: 'User Analytics Studio', icon: BarChart3, badge: 'REALTIME' },
           { id: 'songs', label: `Songs Library (${songs.length})`, icon: Music },
-          { id: 'categories', label: `Category Manager (${categories.length})`, icon: Layers },
+          { id: 'categories', label: `Playlists & Categories (${categories.length})`, icon: Layers },
           { id: 'r2_config', label: 'Cloudflare R2 Storage', icon: Cloud, badge: r2Config?.bucketName ? 'Connected' : 'Setup' },
           { id: 'add_song', label: 'Release New Song', icon: Upload },
           { id: 'podcast', label: 'Podcast Studio', icon: Podcast },
