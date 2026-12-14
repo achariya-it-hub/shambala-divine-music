@@ -72,11 +72,15 @@ const AppContent = () => {
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="toast-notification fixed bottom-20 md:bottom-24 right-4 md:right-6 z-50 bg-[#0c0a18]/95 border border-amber-400/50 text-white px-4 py-2.5 rounded-2xl shadow-2xl backdrop-blur-xl flex items-center gap-3 animate-slideUp text-xs font-semibold max-w-[90vw]">
-          <div className="w-7 h-7 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 flex-shrink-0">
+        <div
+          role="status"
+          aria-live="polite"
+          className="toast-notification fixed bottom-20 md:bottom-24 right-4 md:right-6 z-50 px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-xl flex items-center gap-3 animate-slideUp text-xs md:text-sm font-bold max-w-[90vw]"
+        >
+          <div className="toast-icon-badge w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0">
             <Bell className="w-4 h-4" />
           </div>
-          <span className="truncate">{toastMessage}</span>
+          <span className="toast-text truncate">{toastMessage}</span>
         </div>
       )}
     </div>

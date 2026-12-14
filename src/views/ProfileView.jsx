@@ -649,7 +649,7 @@ export const ProfileView = () => {
       {/* ── Edit Profile Modal ── */}
       {showEditModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
-          <div className="relative w-full max-w-md rounded-3xl bg-[#181335] border border-amber-400/40 p-6 space-y-4 text-white shadow-2xl">
+          <div className="dark-modal-surface relative w-full max-w-md rounded-3xl bg-[#181335] border border-amber-400/40 p-6 space-y-4 text-white shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="font-heading font-extrabold text-lg text-amber-300">
                 Edit Profile Details

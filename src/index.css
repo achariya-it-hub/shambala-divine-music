@@ -595,7 +595,111 @@ h1, h2, h3, h4, .font-heading {
   background-color: #FECDD3 !important;
 }
 
-/* Keep white text on colored/dark action elements & auth modal */
+/* Keep white text on colored/dark action elements, notifications & dark overlays */
+.toast-notification {
+  background: linear-gradient(135deg, rgba(24, 18, 43, 0.98) 0%, rgba(12, 10, 24, 0.98) 100%) !important;
+  border: 1.5px solid rgba(250, 204, 21, 0.75) !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45), 0 0 18px rgba(245, 158, 11, 0.22) !important;
+}
+
+[data-theme="light"] .toast-notification {
+  background: linear-gradient(135deg, #1E1B4B 0%, #0F172A 100%) !important;
+  border: 1.5px solid #F59E0B !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 14px 32px rgba(30, 27, 75, 0.35), 0 4px 12px rgba(245, 158, 11, 0.22) !important;
+}
+
+[data-theme="lotus"] .toast-notification {
+  background: linear-gradient(135deg, #4C0519 0%, #1F0614 100%) !important;
+  border: 1.5px solid #FB7185 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 14px 32px rgba(76, 5, 25, 0.35), 0 4px 12px rgba(244, 63, 94, 0.22) !important;
+}
+
+.toast-notification .toast-text,
+[data-theme="light"] .toast-notification .toast-text,
+[data-theme="lotus"] .toast-notification .toast-text {
+  color: #FFFFFF !important;
+  letter-spacing: 0.01em;
+}
+
+.toast-notification .toast-icon-badge,
+[data-theme="light"] .toast-notification .toast-icon-badge,
+[data-theme="lotus"] .toast-notification .toast-icon-badge {
+  background: rgba(250, 204, 21, 0.22) !important;
+  border: 1px solid rgba(250, 204, 21, 0.5) !important;
+  color: #FDE047 !important;
+}
+
+.toast-notification .toast-icon-badge svg,
+[data-theme="light"] .toast-notification .toast-icon-badge svg,
+[data-theme="lotus"] .toast-notification .toast-icon-badge svg {
+  color: #FDE047 !important;
+  stroke: #FDE047 !important;
+}
+
+/* Preserve bright legible text inside dark drawers & fullscreen overlays in Light/Lotus themes */
+[data-theme="light"] .drawer-panel .text-white,
+[data-theme="lotus"] .drawer-panel .text-white,
+[data-theme="light"] .meditation-overlay .text-white,
+[data-theme="lotus"] .meditation-overlay .text-white,
+[data-theme="light"] .visualizer-overlay .text-white,
+[data-theme="lotus"] .visualizer-overlay .text-white,
+[data-theme="light"] .dark-modal-surface.text-white,
+[data-theme="lotus"] .dark-modal-surface.text-white,
+[data-theme="light"] .dark-modal-surface .text-white,
+[data-theme="lotus"] .dark-modal-surface .text-white {
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .drawer-panel .text-slate-200,
+[data-theme="light"] .drawer-panel .text-slate-300,
+[data-theme="light"] .drawer-panel .text-slate-400,
+[data-theme="lotus"] .drawer-panel .text-slate-200,
+[data-theme="lotus"] .drawer-panel .text-slate-300,
+[data-theme="lotus"] .drawer-panel .text-slate-400,
+[data-theme="light"] .meditation-overlay .text-slate-300,
+[data-theme="light"] .meditation-overlay .text-slate-400,
+[data-theme="lotus"] .meditation-overlay .text-slate-300,
+[data-theme="lotus"] .meditation-overlay .text-slate-400,
+[data-theme="light"] .visualizer-overlay .text-slate-400,
+[data-theme="lotus"] .visualizer-overlay .text-slate-400,
+[data-theme="light"] .dark-modal-surface .text-slate-300,
+[data-theme="light"] .dark-modal-surface .text-slate-400,
+[data-theme="lotus"] .dark-modal-surface .text-slate-300,
+[data-theme="lotus"] .dark-modal-surface .text-slate-400 {
+  color: #CBD5E1 !important;
+}
+
+[data-theme="light"] .drawer-panel .text-amber-300,
+[data-theme="light"] .drawer-panel .text-amber-400,
+[data-theme="lotus"] .drawer-panel .text-amber-300,
+[data-theme="lotus"] .drawer-panel .text-amber-400,
+[data-theme="light"] .meditation-overlay .text-amber-300,
+[data-theme="light"] .meditation-overlay .text-amber-400,
+[data-theme="lotus"] .meditation-overlay .text-amber-300,
+[data-theme="lotus"] .meditation-overlay .text-amber-400,
+[data-theme="light"] .visualizer-overlay .text-amber-400,
+[data-theme="lotus"] .visualizer-overlay .text-amber-400,
+[data-theme="light"] .dark-modal-surface .text-amber-300,
+[data-theme="lotus"] .dark-modal-surface .text-amber-300 {
+  color: #FDE047 !important;
+}
+
+[data-theme="light"] .meditation-overlay .glass-panel,
+[data-theme="lotus"] .meditation-overlay .glass-panel {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #FFFFFF !important;
+}
+
+[data-theme="light"] .dark-modal-surface input,
+[data-theme="lotus"] .dark-modal-surface input {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #FFFFFF !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
 [data-theme="light"] .bg-rose-500,
 [data-theme="light"] .bg-rose-600,
 [data-theme="light"] .bg-red-500,
