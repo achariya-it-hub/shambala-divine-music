@@ -250,8 +250,8 @@ class NoonMeditationPlaybackService : Service() {
             3 -> "meditation_wednesday.mp3"
             4 -> "meditation_thursday.mp3"
             5 -> "meditation_friday.mp3"
-            6 -> "meditation_saturday.mp3"
-            7 -> "meditation_sunday.mp3"
+            6 -> "meditation_monday.mp3"
+            7 -> "meditation_monday.mp3"
             else -> "meditation_monday.mp3"
         }
         val assetKey = "flutter_assets/assets/audio/$fileName"

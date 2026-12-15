@@ -64,7 +64,7 @@ final List<MeditationTrack> initialMeditationSchedule = [
     description: 'Saturday 12:00 PM deep cleansing session aligning all 7 spiritual chakras.',
     durationSec: 360,
     coverUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'assets/audio/meditation_saturday.mp3',
+    audioUrl: 'assets/audio/meditation_monday.mp3',
     mantra: 'Om Mani Padme Hum • Infinite Cosmic Balance',
   ),
   MeditationTrack(
@@ -74,7 +74,7 @@ final List<MeditationTrack> initialMeditationSchedule = [
     description: 'Sunday 12:00 PM meditation invoking radiant solar vitality, divine light, and universal peace.',
     durationSec: 360,
     coverUrl: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'assets/audio/meditation_sunday.mp3',
+    audioUrl: 'assets/audio/meditation_monday.mp3',
     mantra: 'Om Suryaya Namaha • Om Bhur Bhuvah Svah',
   ),
 ];
@@ -89,7 +89,7 @@ final List<Song> initialSongs = [
     duration: '28:45',
     durationSec: 1725,
     coverUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'assets/audio/mahalakshmi_tapas.mp3',
+    audioUrl: 'http://xmenschool.com/music_app/songlist/songs/songuploads/1%20Mahalakshmi%20Tapas.mp3',
     plays: '248.5K',
     isLiked: true,
     lyrics: '''Om Shree Mahalakshmyai Namaha
@@ -108,7 +108,7 @@ Salutations to Goddess Mahalakshmi, the embodiment of cosmic abundance, divine g
     duration: '18:32',
     durationSec: 1112,
     coverUrl: 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'assets/audio/ganesha_tapas_10.mp3',
+    audioUrl: 'http://xmenschool.com/music_app/songlist/songs/songuploads/10.Ganesha%20Tapas.mp3',
     plays: '194.2K',
     isLiked: true,
     lyrics: '''Vakratunda Mahakaya Surya Koti Samaprabha
@@ -126,7 +126,7 @@ O Lord Ganesha with a curved trunk and mighty body, whose brilliance equals ten 
     duration: '19:40',
     durationSec: 1180,
     coverUrl: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'assets/audio/ganesh_tapas_100.mp3',
+    audioUrl: 'http://xmenschool.com/music_app/songlist/songs/songuploads/100%20Ganesh%20Tapas.mp3',
     plays: '312.8K',
     isLiked: false,
     lyrics: '''Om Vinayakaya Namaha • Om Vighnarajaya Namaha • Om Ganadhayakshaya Namaha
