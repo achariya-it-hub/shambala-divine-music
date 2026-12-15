@@ -213,6 +213,112 @@ class MusicProvider extends ChangeNotifier with WidgetsBindingObserver {
     _initOfflineCache();
     _startNoonTimer();
     _initNotifications();
+    _syncLiveRemoteCatalog();
+  }
+
+  String _encodeUpstreamUrl(String rawUrl) {
+    const prefix = 'http://xmenschool.com/music_app/';
+    final trimmed = rawUrl.trim();
+    if (!trimmed.startsWith(prefix)) return trimmed;
+    final rel = trimmed.substring(prefix.length);
+    final encodedRel = rel
+        .split('/')
+        .map((seg) {
+          try {
+            return Uri.encodeComponent(Uri.decodeComponent(seg));
+          } catch (_) {
+            return Uri.encodeComponent(seg);
+          }
+        })
+        .join('/');
+    return '$prefix$encodedRel';
+  }
+
+  /// Silently syncs any newly added playlists or songs from the live backend on startup
+  Future<void> _syncLiveRemoteCatalog() async {
+    try {
+      final dio = Dio(BaseOptions(
+        connectTimeout: const Duration(seconds: 10),
+        receiveTimeout: const Duration(seconds: 15),
+      ));
+      final plRes = await dio.get('http://xmenschool.com/music_app/playlist/fetch_playlist.php');
+      final plData = plRes.data;
+      if (plData is! Map || plData['status'] != 'success' || plData['data'] is! List) return;
+
+      final List<dynamic> remotePls = plData['data'] as List<dynamic>;
+      final existingIds = songs.map((s) => s.id).toSet();
+      final Map<String, ImportedPlaylist> plMap = {
+        for (final p in playlists) p.id: p,
+      };
+
+      bool changed = false;
+      for (final rawPl in remotePls) {
+        if (rawPl is! Map) continue;
+        final plIdNum = rawPl['id']?.toString() ?? '';
+        final plName = (rawPl['name']?.toString() ?? '').trim();
+        if (plIdNum.isEmpty || plName.isEmpty) continue;
+
+        final plKey = 'pl-$plIdNum';
+        final plCover = _encodeUpstreamUrl(rawPl['image_url']?.toString() ?? '');
+        final knownCount = songs.where((s) => s.category == plName).length;
+
+        // Fetch playlist songs if it's a brand-new playlist or check for newly uploaded tracks
+        final sRes = await dio.get(
+          'http://xmenschool.com/music_app/songlist/fetch_song.php',
+          queryParameters: {'playlist_id': plIdNum},
+        );
+        final sData = sRes.data;
+        final List<dynamic> remoteSongs =
+            (sData is Map && sData['data'] is List) ? (sData['data'] as List<dynamic>) : const [];
+
+        if (!plMap.containsKey(plKey) || remoteSongs.length != knownCount) {
+          plMap[plKey] = ImportedPlaylist(
+            id: plKey,
+            name: plName,
+            coverUrl: plCover,
+            songCount: remoteSongs.length,
+          );
+          changed = true;
+        }
+
+        for (int i = 0; i < remoteSongs.length; i++) {
+          final rs = remoteSongs[i];
+          if (rs is! Map) continue;
+          final sid = 'xmen-$plIdNum-${rs['id']}';
+          if (existingIds.contains(sid)) continue;
+
+          final rawTitle = (rs['name']?.toString() ?? '').trim();
+          final title = rawTitle.isEmpty ? '$plName Track ${i + 1}' : rawTitle;
+          final songCover = _encodeUpstreamUrl(rs['image_url']?.toString() ?? '');
+          final songAudio = _encodeUpstreamUrl(rs['song_url']?.toString() ?? '');
+          if (songAudio.isEmpty) continue;
+
+          songs.add(Song(
+            id: sid,
+            title: title,
+            artist: 'Happy Shambala • $plName',
+            album: '$plName Playlist',
+            category: plName,
+            duration: '05:00',
+            durationSec: 300,
+            coverUrl: songCover.isNotEmpty ? songCover : plCover,
+            audioUrl: songAudio,
+            plays: '12.1K',
+            isLiked: false,
+            lyrics: '$title — Sacred $plName devotional vibration from Happy Shambala.',
+          ));
+          existingIds.add(sid);
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        playlists = plMap.values.toList();
+        notifyListeners();
+      }
+    } catch (e) {
+      debugPrint('Remote catalog live sync notice: $e');
+    }
   }
 
   @override
@@ -780,6 +886,7 @@ class MusicProvider extends ChangeNotifier with WidgetsBindingObserver {
 
     try {
       await _audioPlayer.stop();
+      await _audioPlayer.setReleaseMode(ReleaseMode.stop);
       if (!kIsWeb && song.isDownloaded && song.localAudioPath != null && File(song.localAudioPath!).existsSync()) {
         final encryptedFile = File(song.localAudioPath!);
         final encryptedBytes = await encryptedFile.readAsBytes();

@@ -5,8 +5,21 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../providers/music_provider.dart';
 
-class ExploreScreen extends StatelessWidget {
+class ExploreScreen extends StatefulWidget {
   const ExploreScreen({super.key});
+
+  @override
+  State<ExploreScreen> createState() => _ExploreScreenState();
+}
+
+class _ExploreScreenState extends State<ExploreScreen> {
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -18,12 +31,40 @@ class ExploreScreen extends StatelessWidget {
     final subtitleColor = provider.themeSubtitle;
     final cardBgColor = provider.themeSurfaceBg;
 
+    if (_searchController.text != provider.searchQuery) {
+      _searchController.value = TextEditingValue(
+        text: provider.searchQuery,
+        selection: TextSelection.collapsed(offset: provider.searchQuery.length),
+      );
+    }
+
     final filterPills = [
       'All',
       ...provider.playlists.map((pl) => pl.name),
     ];
 
+    final q = provider.searchQuery.trim().toLowerCase();
+    final tokens = q.isEmpty ? const <String>[] : q.split(RegExp(r'\s+'));
+
+    bool matchesSong(dynamic s) {
+      if (tokens.isEmpty) return true;
+      final hay = '${s.title} ${s.artist} ${s.category} ${s.album}'.toLowerCase();
+      return tokens.every((t) => hay.contains(t));
+    }
+
+    final matchingSongs = provider.songs.where((s) {
+      if (!matchesSong(s)) return false;
+      if (tokens.isNotEmpty) return true;
+      return provider.selectedCategory == 'All' || s.category == provider.selectedCategory;
+    }).toList();
+
     final exploreGrid = provider.playlists
+        .where((pl) {
+          if (tokens.isEmpty) return true;
+          final plLower = pl.name.toLowerCase();
+          if (tokens.every((t) => plLower.contains(t))) return true;
+          return matchingSongs.any((s) => s.category == pl.name);
+        })
         .map((pl) => {
               'title': pl.name,
               'count': '${pl.songCount} ${pl.songCount == 1 ? "Song" : "Songs"}',
@@ -31,16 +72,6 @@ class ExploreScreen extends StatelessWidget {
               'cat': pl.name,
             })
         .toList();
-
-    final matchingSongs = provider.songs.where((s) {
-      final q = provider.searchQuery.trim().toLowerCase();
-      final matchSearch = q.isEmpty ||
-          s.title.toLowerCase().contains(q) ||
-          s.artist.toLowerCase().contains(q) ||
-          s.category.toLowerCase().contains(q);
-      final matchCat = provider.selectedCategory == 'All' || s.category == provider.selectedCategory;
-      return matchSearch && matchCat;
-    }).toList();
 
     return SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -82,16 +113,26 @@ class ExploreScreen extends StatelessWidget {
                 const SizedBox(width: 12),
                 Expanded(
                   child: TextField(
+                    controller: _searchController,
                     onChanged: provider.setSearch,
                     style: GoogleFonts.lexendDeca(color: textColor, fontSize: 13),
                     decoration: InputDecoration(
-                      hintText: 'Search divine songs, mantras...',
+                      hintText: 'Search playlists, songs, mantras...',
                       hintStyle: GoogleFonts.lexendDeca(color: subtitleColor, fontSize: 13),
                       border: InputBorder.none,
                     ),
                   ),
                 ),
-                Icon(LucideIcons.mic, color: subtitleColor, size: 20),
+                if (provider.searchQuery.isNotEmpty)
+                  GestureDetector(
+                    onTap: () {
+                      _searchController.clear();
+                      provider.setSearch('');
+                    },
+                    child: Icon(LucideIcons.x, color: subtitleColor, size: 18),
+                  )
+                else
+                  Icon(LucideIcons.mic, color: subtitleColor, size: 20),
               ],
             ),
           ),

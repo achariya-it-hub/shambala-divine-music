@@ -17,12 +17,20 @@ class LibraryScreen extends StatefulWidget {
 class _LibraryScreenState extends State<LibraryScreen> {
   late String _selectedTab;
   String _selectedPlaylistFilter = 'All';
+  String _librarySearch = '';
+  final TextEditingController _librarySearchCtrl = TextEditingController();
   int _visibleLimit = 50;
 
   @override
   void initState() {
     super.initState();
     _selectedTab = widget.initialTab;
+  }
+
+  @override
+  void dispose() {
+    _librarySearchCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -39,15 +47,35 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final tabs = ['Songs', 'Playlists', 'Favorites', 'History'];
     final canPop = Navigator.canPop(context);
 
-    // Filter displayed songs based on selected tab & playlist filter
+    // Filter displayed songs & playlists based on selected tab, playlist filter, and search query
+    final q = _librarySearch.trim().toLowerCase();
+    final qTokens = q.isEmpty ? const <String>[] : q.split(RegExp(r'\s+'));
+    bool songMatches(Song s) {
+      if (qTokens.isEmpty) return true;
+      final hay = '${s.title} ${s.artist} ${s.category} ${s.album}'.toLowerCase();
+      return qTokens.every((t) => hay.contains(t));
+    }
+
     List<Song> displayedSongs = provider.songs;
     if (_selectedTab == 'Favorites') {
-      displayedSongs = provider.songs.where((s) => s.isLiked).toList();
+      displayedSongs = provider.songs.where((s) => s.isLiked && songMatches(s)).toList();
     } else if (_selectedTab == 'History') {
-      displayedSongs = provider.songs.take(15).toList();
-    } else if (_selectedPlaylistFilter != 'All') {
+      displayedSongs = provider.songs.take(25).where(songMatches).toList();
+    } else if (_selectedPlaylistFilter != 'All' && qTokens.isEmpty) {
       displayedSongs = provider.songs.where((s) => s.category == _selectedPlaylistFilter).toList();
+    } else {
+      displayedSongs = provider.songs
+          .where((s) => (_selectedPlaylistFilter == 'All' || s.category == _selectedPlaylistFilter) && songMatches(s))
+          .toList();
     }
+
+    final filteredPlaylists = qTokens.isEmpty
+        ? provider.playlists
+        : provider.playlists.where((pl) {
+            final nameLower = pl.name.toLowerCase();
+            if (qTokens.every((t) => nameLower.contains(t))) return true;
+            return provider.songs.any((s) => s.category == pl.name && songMatches(s));
+          }).toList();
 
     Widget content = SingleChildScrollView(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -149,14 +177,56 @@ class _LibraryScreenState extends State<LibraryScreen> {
               }).toList(),
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 16),
 
-          // Render All 23 Imported Playlists Grid if Playlists tab is selected
+          // Dedicated Search Bar inside Library & Playlists
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+            decoration: BoxDecoration(
+              color: cardBgColor,
+              borderRadius: BorderRadius.circular(26),
+              border: Border.all(color: primaryColor.withValues(alpha: 0.3)),
+            ),
+            child: Row(
+              children: [
+                Icon(LucideIcons.search, color: subtitleColor, size: 18),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: TextField(
+                    controller: _librarySearchCtrl,
+                    onChanged: (val) => setState(() {
+                      _librarySearch = val;
+                      _visibleLimit = 50;
+                    }),
+                    style: GoogleFonts.lexendDeca(color: textColor, fontSize: 13),
+                    decoration: InputDecoration(
+                      hintText: _selectedTab == 'Playlists'
+                          ? 'Search playlists (e.g. Muruga, Ganesh)...'
+                          : 'Search songs in ${_selectedPlaylistFilter == "All" ? _selectedTab : _selectedPlaylistFilter}...',
+                      hintStyle: GoogleFonts.lexendDeca(color: subtitleColor, fontSize: 12),
+                      border: InputBorder.none,
+                    ),
+                  ),
+                ),
+                if (_librarySearch.isNotEmpty)
+                  GestureDetector(
+                    onTap: () => setState(() {
+                      _librarySearchCtrl.clear();
+                      _librarySearch = '';
+                    }),
+                    child: Icon(LucideIcons.x, color: subtitleColor, size: 18),
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 20),
+
+          // Render All Imported Playlists Grid if Playlists tab is selected
           if (_selectedTab == 'Playlists') ...[
             GridView.builder(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: provider.playlists.length,
+              itemCount: filteredPlaylists.length,
               gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 childAspectRatio: 0.85,
@@ -164,7 +234,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 mainAxisSpacing: 14,
               ),
               itemBuilder: (context, idx) {
-                final pl = provider.playlists[idx];
+                final pl = filteredPlaylists[idx];
                 final palette = [
                   const Color(0xFFF59E0B),
                   const Color(0xFFE11D48),
