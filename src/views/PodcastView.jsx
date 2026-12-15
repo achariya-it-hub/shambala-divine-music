@@ -3,7 +3,22 @@ import { useMusic } from '../context/MusicContext';
 import { Podcast, Play, Pause, Clock, Calendar, Sparkles } from 'lucide-react';
 
 export const PodcastView = () => {
-  const { podcasts, playTrack, currentTrack, isPlaying } = useMusic();
+  const { podcasts, playTrack, currentTrack, isPlaying, activeSearch, setActiveSearch } = useMusic();
+
+  const q = (activeSearch || '').trim().toLowerCase();
+  const filteredPodcasts = q
+    ? podcasts
+        .map((pod) => {
+          const podMatches = `${pod.title} ${pod.host} ${pod.description}`.toLowerCase().includes(q);
+          const matchingEpisodes = pod.episodes.filter((ep) =>
+            `${ep.title} ${pod.title} ${pod.host}`.toLowerCase().includes(q)
+          );
+          if (podMatches) return pod;
+          if (matchingEpisodes.length > 0) return { ...pod, episodes: matchingEpisodes };
+          return null;
+        })
+        .filter(Boolean)
+    : podcasts;
 
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-36 md:pb-16 animate-fadeIn">
@@ -19,8 +34,21 @@ export const PodcastView = () => {
       </div>
 
       {/* Podcast Shows List */}
+      {filteredPodcasts.length === 0 ? (
+        <div className="glass-panel p-10 rounded-3xl border border-amber-500/20 text-center space-y-3">
+          <Podcast className="w-10 h-10 text-amber-400 mx-auto opacity-80" />
+          <h3 className="font-heading font-bold text-lg text-white">No podcast episodes found for "{activeSearch}"</h3>
+          <button
+            type="button"
+            onClick={() => setActiveSearch('')}
+            className="px-5 py-2 rounded-full pill-solar-yellow text-slate-950 text-xs font-extrabold cursor-pointer"
+          >
+            Show All Podcasts
+          </button>
+        </div>
+      ) : (
       <div className="space-y-6 sm:space-y-8">
-        {podcasts.map((pod) => (
+        {filteredPodcasts.map((pod) => (
           <div key={pod.id} className="glass-panel p-4 sm:p-6 rounded-3xl border border-white/10 space-y-5 sm:space-y-6">
             {/* Show Header */}
             <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-center sm:items-start text-center sm:text-left">
@@ -92,6 +120,7 @@ export const PodcastView = () => {
           </div>
         ))}
       </div>
+      )}
     </div>
   );
 };

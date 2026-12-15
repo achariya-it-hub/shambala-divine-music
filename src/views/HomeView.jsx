@@ -14,7 +14,8 @@ import {
   Heart,
   Search,
   Music,
-  Disc
+  Disc,
+  X
 } from 'lucide-react';
 
 export const HomeView = () => {
@@ -117,19 +118,58 @@ export const HomeView = () => {
 
   const currentSlide = slides[activeSlide];
 
-  // Filter songs based on search query and category
+  // Multi-token case-insensitive search across songs and playlists
+  const searchQuery = (activeSearch || '').trim().toLowerCase();
+  const searchTokens = searchQuery ? searchQuery.split(/\s+/).filter(Boolean) : [];
+
+  const matchesSongQuery = (song) => {
+    if (searchTokens.length === 0) return true;
+    const haystack = `${song.title || ''} ${song.artist || ''} ${song.category || ''} ${song.album || ''}`.toLowerCase();
+    return searchTokens.every((tok) => haystack.includes(tok));
+  };
+
+  // When searching, search across all categories so results are never hidden by an old category filter
   const filteredSongs = songs.filter((s) => {
-    const matchesSearch = s.title.toLowerCase().includes(activeSearch.toLowerCase()) ||
-                          s.artist.toLowerCase().includes(activeSearch.toLowerCase()) ||
-                          s.category.toLowerCase().includes(activeSearch.toLowerCase());
-    const matchesCat = selectedCategory === 'All' || s.category === selectedCategory;
-    return matchesSearch && matchesCat;
+    const matchesSearch = matchesSongQuery(s);
+    if (!matchesSearch) return false;
+    if (searchQuery) return true;
+    return selectedCategory === 'All' || s.category === selectedCategory;
   });
+
+  // Also filter playlists when searching
+  const filteredPlaylistCards = searchTokens.length > 0
+    ? allPlaylistCards.filter((item) => {
+        const nameMatch = searchTokens.every((tok) => (item.title || '').toLowerCase().includes(tok));
+        if (nameMatch) return true;
+        return songs.some((s) => s.category === item.cat && matchesSongQuery(s));
+      })
+    : (showAllPlaylists ? allPlaylistCards : allPlaylistCards.slice(0, 12));
 
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-32 animate-fadeIn">
       
-      {/* ── Brand Title Banner (Reference Image 2 Header) ── */}
+      {/* ── Active Search Banner (Immediately visible at top when searching) ── */}
+      {searchQuery && (
+        <div className="glass-panel px-4 py-3 rounded-2xl border border-amber-500/40 flex flex-wrap items-center justify-between gap-3 shadow-md">
+          <div className="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-white">
+            <Search className="w-4 h-4 text-amber-400 shrink-0" />
+            <span>
+              Search results for <span className="text-amber-400">"{activeSearch.trim()}"</span> — {filteredPlaylistCards.length} {filteredPlaylistCards.length === 1 ? 'Playlist' : 'Playlists'} & {filteredSongs.length} {filteredSongs.length === 1 ? 'Song' : 'Songs'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setActiveSearch('')}
+            className="px-3 py-1 rounded-full bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold flex items-center gap-1 cursor-pointer transition-colors"
+          >
+            <X className="w-3.5 h-3.5" />
+            <span>Clear Search</span>
+          </button>
+        </div>
+      )}
+
+      {/* ── Brand Title Banner ── */}
+      {!searchQuery && (
       <div className="flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl overflow-hidden border border-amber-400/30 flex items-center justify-center shadow-md flex-shrink-0">
@@ -145,8 +185,10 @@ export const HomeView = () => {
           </div>
         </div>
       </div>
+      )}
 
-      {/* ── Hero Slider Banner (Reference Image 2 Screen 2) ── */}
+      {/* ── Hero Slider Banner ── */}
+      {!searchQuery && (
       <div className="hero-banner-card relative rounded-3xl overflow-hidden border border-amber-500/35 p-4 sm:p-6 md:p-8 min-h-[220px] sm:min-h-[260px] flex flex-col justify-between shadow-2xl bg-gradient-to-r from-[#25081E] via-[#3A0C2E] to-[#12071F]">
         {/* Glow Aura */}
         <div className="absolute -left-16 -top-16 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
@@ -206,8 +248,10 @@ export const HomeView = () => {
           ))}
         </div>
       </div>
+      )}
 
-      {/* ── Category Pill Tags Bar (Reference Image 1 Screen 2 & Image 2 Screen 3) ── */}
+      {/* ── Category Pill Tags Bar ── */}
+      {!searchQuery && (
       <div className="space-y-4">
         <div className="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none">
           {categories.map((cat) => {
@@ -228,9 +272,10 @@ export const HomeView = () => {
           })}
         </div>
       </div>
+      )}
 
       {/* ── Continue Listening Card ── */}
-      {currentTrack && (
+      {currentTrack && !searchQuery && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="font-heading font-extrabold text-xl text-white">
@@ -290,12 +335,13 @@ export const HomeView = () => {
       )}
 
       {/* ── Explore Playlists Grid (All 23 Imported Playlists) ── */}
+      {filteredPlaylistCards.length > 0 && (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-heading font-extrabold text-xl text-white">
-            Divine Playlists ({allPlaylistCards.length})
+            {searchQuery ? `Matching Playlists (${filteredPlaylistCards.length})` : `Divine Playlists (${allPlaylistCards.length})`}
           </h3>
-          {allPlaylistCards.length > 12 && (
+          {!searchQuery && allPlaylistCards.length > 12 && (
             <button
               type="button"
               onClick={() => setShowAllPlaylists((prev) => !prev)}
@@ -307,12 +353,19 @@ export const HomeView = () => {
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
-          {exploreCollections.map((item, idx) => {
-            const isActivePl = selectedCategory === item.cat;
+          {filteredPlaylistCards.map((item, idx) => {
+            const isActivePl = selectedCategory === item.cat && !searchQuery;
             return (
               <div
                 key={item.id || idx}
-                onClick={() => setSelectedCategory(isActivePl ? 'All' : item.cat)}
+                onClick={() => {
+                  if (searchQuery) {
+                    setActiveSearch('');
+                    setSelectedCategory(item.cat);
+                  } else {
+                    setSelectedCategory(isActivePl ? 'All' : item.cat);
+                  }
+                }}
                 className={`collection-tile-overlay relative aspect-square rounded-2xl overflow-hidden shadow-lg border cursor-pointer group hover:scale-105 transition-transform ${
                   isActivePl ? 'border-rose-500 ring-2 ring-rose-500/60' : 'border-amber-500/30'
                 }`}
@@ -335,12 +388,17 @@ export const HomeView = () => {
           })}
         </div>
       </div>
+      )}
 
       {/* ── Divine Song Track List ── */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="font-heading font-extrabold text-xl text-white">
-            {selectedCategory === 'All' ? 'All Divine Songs' : `${selectedCategory} Playlist`} ({filteredSongs.length})
+            {searchQuery
+              ? `Matching Songs (${filteredSongs.length})`
+              : selectedCategory === 'All'
+                ? `All Divine Songs (${filteredSongs.length})`
+                : `${selectedCategory} Playlist (${filteredSongs.length})`}
           </h3>
           <div className="flex items-center gap-3">
             {filteredSongs.length > 0 && (
@@ -365,6 +423,27 @@ export const HomeView = () => {
           </div>
         </div>
 
+        {filteredSongs.length === 0 ? (
+          <div className="glass-panel p-10 rounded-3xl border border-amber-500/20 text-center space-y-3">
+            <Music className="w-10 h-10 text-amber-400 mx-auto opacity-80" />
+            <h4 className="font-heading font-bold text-lg text-white">
+              No songs found {searchQuery ? `for "${activeSearch.trim()}"` : ''}
+            </h4>
+            <p className="text-xs text-slate-400">Try searching by deity name (e.g. Muruga, Ganesh, Mahalakshmi, Vishnu, Maia) or mantra title.</p>
+            {(searchQuery || selectedCategory !== 'All') && (
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveSearch('');
+                  setSelectedCategory('All');
+                }}
+                className="px-5 py-2 rounded-full pill-solar-yellow text-slate-950 text-xs font-extrabold cursor-pointer"
+              >
+                Show All Songs
+              </button>
+            )}
+          </div>
+        ) : (
         <div className="space-y-3">
           {filteredSongs.slice(0, visibleCount).map((song, idx) => {
             const isThisPlaying = currentTrack?.id === song.id && isPlaying;
@@ -460,6 +539,7 @@ export const HomeView = () => {
             );
           })}
         </div>
+        )}
 
         {filteredSongs.length > visibleCount && (
           <div className="pt-4 flex justify-center">

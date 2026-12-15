@@ -10,8 +10,16 @@ export const OfflineManager = () => {
     isPlaying, 
     removeDownloadedTrack,
     isOfflineMode,
-    setIsOfflineMode
+    setIsOfflineMode,
+    activeSearch
   } = useMusic();
+
+  const q = (activeSearch || '').trim().toLowerCase();
+  const visibleDownloads = q
+    ? downloadedTracksList.filter((t) =>
+        `${t.title || ''} ${t.artist || ''} ${t.category || ''}`.toLowerCase().includes(q)
+      )
+    : downloadedTracksList;
 
   return (
     <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-36 md:pb-16 animate-fadeIn">
@@ -50,17 +58,21 @@ export const OfflineManager = () => {
       </div>
 
       {/* Track List */}
-      {downloadedTracksList.length === 0 ? (
+      {visibleDownloads.length === 0 ? (
         <div className="glass-panel p-12 rounded-3xl text-center border border-white/10 space-y-4">
           <Download className="w-12 h-12 text-slate-600 mx-auto" />
-          <h3 className="font-heading font-bold text-lg text-white">No Offline Downloads Yet</h3>
+          <h3 className="font-heading font-bold text-lg text-white">
+            {q ? `No offline downloads matching "${activeSearch}"` : 'No Offline Downloads Yet'}
+          </h3>
           <p className="text-slate-400 text-sm max-w-md mx-auto">
-            Click the download icon on any divine song to save it for offline playback without internet.
+            {q
+              ? 'Try clearing your search or downloading more tracks from Home or Playlists.'
+              : 'Click the download icon on any divine song to save it for offline playback without internet.'}
           </p>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {downloadedTracksList.map((track) => {
+          {visibleDownloads.map((track) => {
             const isThisPlaying = currentTrack?.id === track.id && isPlaying;
             return (
               <div

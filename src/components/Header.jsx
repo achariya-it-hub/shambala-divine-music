@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useMusic } from '../context/MusicContext';
-import { Search, Wifi, WifiOff, Clock, ShieldCheck, Sun, Moon, User, LogIn, Palette, Sparkles } from 'lucide-react';
+import { Search, Wifi, WifiOff, Clock, ShieldCheck, Sun, Moon, User, LogIn, Palette, Sparkles, X } from 'lucide-react';
 
 export const Header = () => {
   const { 
@@ -60,10 +60,33 @@ export const Header = () => {
         <input
           type="text"
           value={activeSearch}
-          onChange={(e) => setActiveSearch(e.target.value)}
-          placeholder="Search songs, mantras..."
-          className="w-full bg-white/10 hover:bg-white/15 focus:bg-white/15 text-white placeholder-slate-400 text-xs md:text-sm font-medium rounded-full pl-8 sm:pl-11 pr-3 sm:pr-4 py-2 sm:py-2.5 border border-amber-500/30 outline-none focus:border-amber-400 transition-all shadow-sm"
+          onChange={(e) => {
+            const val = e.target.value;
+            setActiveSearch(val);
+            if (val.trim() && ['live', 'profile', 'admin'].includes(currentView)) {
+              setCurrentView('home');
+            }
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              setActiveSearch('');
+            }
+          }}
+          placeholder={currentView === 'playlists' ? 'Search playlists, songs, mantras...' : 'Search songs, playlists, mantras...'}
+          aria-label="Search songs, playlists, and mantras"
+          className="w-full bg-white/10 hover:bg-white/15 focus:bg-white/15 text-white placeholder-slate-400 text-xs md:text-sm font-medium rounded-full pl-8 sm:pl-11 pr-8 sm:pr-9 py-2 sm:py-2.5 border border-amber-500/30 outline-none focus:border-amber-400 transition-all shadow-sm"
         />
+        {activeSearch && (
+          <button
+            type="button"
+            onClick={() => setActiveSearch('')}
+            title="Clear search"
+            aria-label="Clear search"
+            className="absolute right-2.5 sm:right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-400 flex items-center justify-center transition-colors cursor-pointer"
+          >
+            <X className="w-3 h-3" />
+          </button>
+        )}
       </div>
 
       {/* Action Badges & Buttons */}
