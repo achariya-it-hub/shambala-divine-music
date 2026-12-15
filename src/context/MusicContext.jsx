@@ -16,10 +16,18 @@ export const MusicProvider = ({ children }) => {
       if (!Array.isArray(parsed) || !parsed.some((s) => s.audioUrl && s.audioUrl.includes('mahalakshmi'))) {
         return INITIAL_SONGS;
       }
-      // Migrate existing users seamlessly to include all 600 imported xmenschool songs
-      if (!parsed.some((s) => s.id && String(s.id).startsWith('xmen-'))) {
-        const existingIds = new Set(parsed.map((s) => s.id));
-        return [...parsed, ...INITIAL_SONGS.filter((s) => !existingIds.has(s.id))];
+      // Migrate existing users seamlessly to verified /songlist/songs/ URLs & all 995 imported tracks
+      const xmenTracks = parsed.filter((s) => s.id && String(s.id).startsWith('xmen-'));
+      const hasVerifiedRealPaths =
+        xmenTracks.length >= 995 &&
+        xmenTracks.every((s) => !s.audioUrl || s.audioUrl.includes('/songlist/songs/'));
+      if (!hasVerifiedRealPaths) {
+        const likedIds = new Set(parsed.filter((s) => s.liked).map((s) => s.id));
+        const customNonXmen = parsed.filter(
+          (s) => s.id && !String(s.id).startsWith('xmen-') && !INITIAL_SONGS.some((init) => init.id === s.id)
+        );
+        const refreshed = INITIAL_SONGS.map((s) => (likedIds.has(s.id) ? { ...s, liked: true } : s));
+        return [...customNonXmen, ...refreshed];
       }
       return parsed;
     } catch (e) {
@@ -75,7 +83,7 @@ export const MusicProvider = ({ children }) => {
     if (!saved) return defaultCategories;
     try {
       const parsed = JSON.parse(saved);
-      if (!Array.isArray(parsed) || !parsed.includes('Ganesh')) {
+      if (!Array.isArray(parsed) || !IMPORTED_CATEGORIES.every((c) => parsed.includes(c))) {
         return Array.from(new Set([...defaultCategories, ...(Array.isArray(parsed) ? parsed : [])]));
       }
       return parsed;
@@ -582,26 +590,19 @@ export const MusicProvider = ({ children }) => {
     };
 
     const handleError = (e) => {
-      const fb =
-        currentTrack?.fallbackAudioUrl ||
-        (currentTrack?.category === 'Ganesh'
-          ? '/ganesha_tapas_10.mp3'
-          : currentTrack?.category === 'Mahalakshmi'
-            ? '/mahalakshmi_tapas.mp3'
-            : currentTrack?.category === 'Vishnu'
-              ? 'https://happyshambala.org/audio_tracks/1790763407703_1_Vishnu_Tapas.mp3'
-              : '/meditation_monday.mp3');
-      if (fb && !audio.src.endsWith(fb) && audio.src !== fb) {
-        console.warn('Primary audio URL returned 404 on upstream, switching to Shambala cloud fallback:', fb);
-        audio.src = fb;
+      const explicitFallback = currentTrack?.fallbackAudioUrl;
+      if (explicitFallback && !audio.src.endsWith(explicitFallback) && audio.src !== explicitFallback) {
+        console.warn('Primary audio URL failed, trying track fallbackAudioUrl:', explicitFallback);
+        audio.src = explicitFallback;
         if (isPlaying) {
-          audio.play().catch(() => audioSynth.playDivineSoundscape('om_528'));
+          audio.play().catch(() => {});
         }
         return;
       }
-      console.warn('Audio playback error on external URL, switching to divine synth fallback...', e);
+      console.warn('Audio stream error for track:', currentTrack?.title, currentTrack?.audioUrl, e);
       if (isPlaying) {
-        audioSynth.playDivineSoundscape('om_528');
+        setIsPlaying(false);
+        showToast(`⚠️ Could not load audio for "${currentTrack?.title || 'track'}". Please check connection.`);
       }
     };
 
@@ -636,8 +637,10 @@ export const MusicProvider = ({ children }) => {
   useEffect(() => {
     const audio = audioRef.current;
     const targetSrc = currentTrack?.audioData || currentTrack?.audioUrl || '';
-    
-    if (targetSrc && !audio.src.endsWith(targetSrc)) {
+    const resolvedTarget = targetSrc ? new URL(targetSrc, window.location.origin).href : '';
+
+    if (resolvedTarget && audio.src !== resolvedTarget) {
+      audioSynth.stop();
       audio.src = targetSrc;
     }
 
@@ -646,9 +649,11 @@ export const MusicProvider = ({ children }) => {
       const playPromise = audio.play();
       if (playPromise !== undefined) {
         playPromise.catch((err) => {
-          console.warn('HTML5 Audio playback interrupted, playing Web Audio synth:', err);
-          if (isPlaying) {
-            audioSynth.playDivineSoundscape(currentTrack.synthType || 'om_528');
+          // Ignore AbortError when user clicks another song while the previous MP3 is still loading
+          if (err?.name === 'AbortError' || err?.name === 'NotAllowedError') return;
+          console.warn('HTML5 Audio playback error:', err);
+          if (isPlaying && currentTrack?.synthType) {
+            audioSynth.playDivineSoundscape(currentTrack.synthType);
           }
         });
       }

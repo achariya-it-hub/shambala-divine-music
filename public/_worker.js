@@ -23,7 +23,15 @@ export default {
 
     // 2. HTTPS Media Proxy: /xmen_media/<path> -> http://xmenschool.com/music_app/<path>
     if (url.pathname.startsWith('/xmen_media/')) {
-      const subPath = url.pathname.slice('/xmen_media/'.length);
+      let subPath = url.pathname.slice('/xmen_media/'.length);
+      // Auto-heal legacy cached paths without songlist/songs/ or playlist/images/
+      if (subPath.startsWith('songuploads/')) {
+        subPath = 'songlist/songs/' + subPath;
+      } else if (subPath.startsWith('uploads/')) {
+        subPath = 'playlist/images/' + subPath;
+      } else if (/^[0-9a-f]+_image\.(png|jpe?g|webp)$/i.test(subPath)) {
+        subPath = 'playlist/images/' + subPath;
+      }
       const targetUrl = UPSTREAM_BASE + subPath + url.search;
 
       const forwardHeaders = new Headers();
@@ -68,8 +76,8 @@ export default {
     // 3. Optional Live API Proxy: /xmen_api/<endpoint> -> http://xmenschool.com/music_app/<endpoint>
     if (url.pathname.startsWith('/xmen_api/')) {
       const endpoint = url.pathname.slice('/xmen_api/'.length);
-      if (['fetch_playlist.php', 'fetch_songlist.php'].includes(endpoint)) {
-        const upstreamRes = await fetch(UPSTREAM_BASE + endpoint, {
+      if (['fetch_playlist.php', 'fetch_songlist.php', 'playlist/fetch_playlist.php', 'songlist/fetch_song.php'].includes(endpoint)) {
+        const upstreamRes = await fetch(UPSTREAM_BASE + endpoint + url.search, {
           method: request.method,
           headers: { 'Content-Type': 'application/json' },
           body: request.method === 'POST' ? await request.text() : undefined
