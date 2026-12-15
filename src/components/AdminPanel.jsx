@@ -443,9 +443,9 @@ export const AdminPanel = () => {
 
   // ── 2. AUTHENTICATED ADMIN STUDIO DASHBOARD ─────────────────────────
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-6xl mx-auto pb-20 animate-fadeIn">
+    <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-6xl mx-auto pb-36 md:pb-20 animate-fadeIn">
       {/* Header Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-6 rounded-3xl border border-white/10">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 glass-panel p-4 sm:p-6 rounded-3xl border border-white/10">
         <div className="flex items-center gap-4">
           <div className="w-12 h-12 rounded-2xl bg-gradient-to-tr from-amber-400 to-purple-600 text-slate-950 flex items-center justify-center font-bold shadow-lg shadow-amber-500/20">
             <ShieldCheck className="w-6 h-6 text-slate-950" />
@@ -475,7 +475,7 @@ export const AdminPanel = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-wrap items-center gap-2.5 border-b border-white/10 pb-4">
+      <div className="flex overflow-x-auto sm:flex-wrap items-center gap-2 sm:gap-2.5 border-b border-white/10 pb-3 sm:pb-4 scrollbar-none">
         {[
           { id: 'analytics', label: 'User Analytics Studio', icon: BarChart3, badge: 'REALTIME' },
           { id: 'songs', label: `Songs Library (${songs.length})`, icon: Music },
@@ -492,7 +492,7 @@ export const AdminPanel = () => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs transition-all cursor-pointer ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-full font-bold text-xs transition-all cursor-pointer shrink-0 ${
                 isTabActive
                   ? 'pill-solar-yellow text-slate-950 font-extrabold shadow-lg shadow-amber-500/25 scale-[1.02]'
                   : 'bg-white/10 hover:bg-white/15 text-slate-300 hover:text-white border border-amber-500/25 shadow-sm'

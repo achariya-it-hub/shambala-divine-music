@@ -65,11 +65,11 @@ export const Player = () => {
   };
 
   return (
-    <div className="player-area glass-panel border-t border-amber-500/30 px-4 md:px-8 py-3 flex flex-col justify-center">
+    <div className="player-area glass-panel border-t border-amber-500/30 px-3 sm:px-5 md:px-8 py-2 md:py-3 flex flex-col justify-center">
 
       {/* ── Progress Scrubber ── */}
-      <div className="w-full mb-2 flex items-center gap-3">
-        <span className="text-[11px] font-mono font-bold text-slate-400 min-w-[38px] text-right">
+      <div className="w-full mb-1.5 md:mb-2 flex items-center gap-2 md:gap-3">
+        <span className="text-[10px] md:text-[11px] font-mono font-bold text-slate-400 min-w-[32px] md:min-w-[38px] text-right">
           {fmt(currentTime)}
         </span>
 
@@ -80,9 +80,9 @@ export const Player = () => {
             max={duration || 100}
             value={currentTime || 0}
             onChange={(e) => seekTo(Number(e.target.value))}
-            className="w-full z-10 opacity-0 cursor-pointer h-4 absolute inset-0"
+            className="w-full z-10 opacity-0 cursor-pointer h-5 absolute inset-0"
           />
-          <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden shadow-inner">
+          <div className="w-full h-1.5 md:h-2 bg-slate-800 rounded-full overflow-hidden shadow-inner">
             <div
               className="h-full bg-gradient-to-r from-amber-500 via-rose-500 to-amber-400 rounded-full transition-all duration-100"
               style={{ width: `${progressPercent}%` }}
@@ -90,34 +90,43 @@ export const Player = () => {
           </div>
         </div>
 
-        <span className="text-[11px] font-mono font-bold text-slate-400 min-w-[38px]">
+        <span className="text-[10px] md:text-[11px] font-mono font-bold text-slate-400 min-w-[32px] md:min-w-[38px]">
           {fmt(duration)}
         </span>
       </div>
 
       {/* ── Controls Row ── */}
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-center justify-between gap-2 sm:gap-4">
 
-        {/* Track Info */}
-        <div className="flex items-center gap-3 min-w-0 w-1/4">
-          <div className="relative w-12 h-12 rounded-xl overflow-hidden shrink-0 border border-amber-500/30 shadow-md">
+        {/* Track Info (expands cleanly on mobile so song titles are readable) */}
+        <div
+          onClick={() => {
+            if (window.innerWidth < 768) setShowLyrics(!showLyrics);
+          }}
+          className="flex items-center gap-2.5 md:gap-3 min-w-0 flex-1 md:flex-none md:w-1/3 lg:w-1/4 cursor-pointer md:cursor-default"
+        >
+          <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-xl overflow-hidden shrink-0 border border-amber-500/30 shadow-md">
             <img
               src={currentTrack.cover}
               alt={currentTrack.title}
+              onError={(e) => { e.currentTarget.src = '/logo.png'; }}
               className="w-full h-full object-cover"
             />
           </div>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h4 className="text-xs md:text-sm font-bold text-white truncate hover:text-amber-400 transition-colors">
               {currentTrack.title}
             </h4>
-            <p className="text-[11px] text-slate-400 truncate">{currentTrack.artist}</p>
+            <p className="text-[10px] md:text-[11px] text-slate-400 truncate">{currentTrack.artist}</p>
           </div>
           <button
-            onClick={() => isDownloaded
-              ? removeDownloadedTrack(currentTrack.id)
-              : downloadTrack(currentTrack)}
-            className={`p-1.5 rounded-full transition-all shrink-0 hidden sm:block ${
+            onClick={(e) => {
+              e.stopPropagation();
+              isDownloaded
+                ? removeDownloadedTrack(currentTrack.id)
+                : downloadTrack(currentTrack);
+            }}
+            className={`p-1.5 rounded-full transition-all shrink-0 hidden md:block ${
               isDownloaded
                 ? 'text-emerald-400 bg-emerald-500/10'
                 : 'text-slate-400 hover:text-amber-400'
@@ -129,10 +138,10 @@ export const Player = () => {
         </div>
 
         {/* Center Playback Controls */}
-        <div className="flex items-center gap-3 sm:gap-5 justify-center flex-1">
+        <div className="flex items-center gap-1 sm:gap-3 md:gap-5 justify-end md:justify-center shrink-0 md:flex-1">
           <button
             onClick={() => setIsShuffle(!isShuffle)}
-            className={`p-2 rounded-full transition-all ${
+            className={`hidden sm:inline-flex p-2 rounded-full transition-all ${
               isShuffle
                 ? 'text-amber-400 bg-amber-500/20 shadow-md shadow-amber-500/20'
                 : 'text-slate-400 hover:text-white'
@@ -144,33 +153,33 @@ export const Player = () => {
 
           <button
             onClick={handlePrevTrack}
-            className="p-2 text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 sm:p-2 text-slate-300 hover:text-white transition-colors"
             title="Previous"
           >
-            <SkipBack className="w-5 h-5 fill-current" />
+            <SkipBack className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
           </button>
 
           <button
             onClick={togglePlay}
-            className="btn-play-crimson hover:scale-105 transition-all cursor-pointer"
+            className="btn-play-crimson !w-10 !h-10 md:!w-[52px] md:!h-[52px] hover:scale-105 transition-all cursor-pointer shrink-0"
             title={isPlaying ? 'Pause' : 'Play'}
           >
             {isPlaying
-              ? <Pause className="w-5 h-5 fill-white text-white" />
-              : <Play  className="w-5 h-5 fill-white text-white ml-0.5" />}
+              ? <Pause className="w-4 h-4 md:w-5 md:h-5 fill-white text-white" />
+              : <Play  className="w-4 h-4 md:w-5 md:h-5 fill-white text-white ml-0.5" />}
           </button>
 
           <button
             onClick={handleNextTrack}
-            className="p-2 text-slate-300 hover:text-white transition-colors"
+            className="p-1.5 sm:p-2 text-slate-300 hover:text-white transition-colors"
             title="Next"
           >
-            <SkipForward className="w-5 h-5 fill-current" />
+            <SkipForward className="w-4 h-4 sm:w-5 sm:h-5 fill-current" />
           </button>
 
           <button
             onClick={cycleRepeat}
-            className={`p-2 rounded-full transition-all ${
+            className={`hidden sm:inline-flex p-2 rounded-full transition-all ${
               repeatMode !== 'off'
                 ? 'text-amber-400 bg-amber-500/20 shadow-md shadow-amber-500/20'
                 : 'text-slate-400 hover:text-white'
@@ -184,10 +193,10 @@ export const Player = () => {
         </div>
 
         {/* Right — Drawers + Volume */}
-        <div className="flex items-center gap-2 sm:gap-3 justify-end w-1/4">
+        <div className="flex items-center gap-1 sm:gap-2 md:gap-3 justify-end shrink-0 md:w-1/4">
           <button
             onClick={() => setShowLyrics(!showLyrics)}
-            className={`p-2 rounded-xl transition-all ${
+            className={`hidden sm:inline-flex p-2 rounded-xl transition-all ${
               showLyrics
                 ? 'text-amber-400 bg-amber-500/20 border border-amber-500/40'
                 : 'text-slate-400 hover:text-white'
@@ -199,7 +208,7 @@ export const Player = () => {
 
           <button
             onClick={() => setShowVisualizer(!showVisualizer)}
-            className={`p-2 rounded-xl transition-all ${
+            className={`hidden md:inline-flex p-2 rounded-xl transition-all ${
               showVisualizer
                 ? 'text-purple-400 bg-purple-500/20 border border-purple-500/40'
                 : 'text-slate-400 hover:text-white'
@@ -211,7 +220,7 @@ export const Player = () => {
 
           <button
             onClick={() => setShowQueue(!showQueue)}
-            className={`p-2 rounded-xl transition-all ${
+            className={`p-1.5 sm:p-2 rounded-xl transition-all ${
               showQueue
                 ? 'text-amber-400 bg-amber-500/20 border border-amber-500/40'
                 : 'text-slate-400 hover:text-white'

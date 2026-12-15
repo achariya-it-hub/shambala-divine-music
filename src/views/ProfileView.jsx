@@ -112,7 +112,7 @@ export const ProfileView = () => {
   };
 
   return (
-    <div className="p-6 md:p-8 space-y-6 max-w-4xl mx-auto pb-32 animate-fadeIn">
+    <div className="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 max-w-4xl mx-auto pb-36 animate-fadeIn">
       {/* ── Title & Header Icons Row ── */}
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-heading font-black text-2xl md:text-3xl text-white">
@@ -149,10 +149,10 @@ export const ProfileView = () => {
       </div>
 
       {/* ── User Profile Banner Card ── */}
-      <div className="glass-panel p-6 rounded-3xl border border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5 shadow-xl">
-        <div className="flex items-center gap-5 min-w-0">
+      <div className="glass-panel p-4 sm:p-6 rounded-3xl border border-amber-500/20 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 sm:gap-5 shadow-xl">
+        <div className="flex items-center gap-4 sm:gap-5 min-w-0 w-full sm:w-auto">
           <div className="relative shrink-0">
-            <div className="w-18 h-18 md:w-20 md:h-20 rounded-full p-1 bg-gradient-to-tr from-amber-400 via-amber-500 to-amber-600 shadow-xl shadow-amber-500/30 flex items-center justify-center">
+            <div className="w-16 h-16 md:w-20 md:h-20 rounded-full p-1 bg-gradient-to-tr from-amber-400 via-amber-500 to-amber-600 shadow-xl shadow-amber-500/30 flex items-center justify-center">
               <img 
                 src={userProfile?.avatarUrl || '/logo.png'} 
                 alt={userProfile?.name || 'Devotional Seeker'} 

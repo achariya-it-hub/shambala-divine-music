@@ -41,9 +41,9 @@ export const PlaylistsView = () => {
     );
 
     return (
-      <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto pb-32 animate-fadeIn">
+      <div className="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-32 animate-fadeIn">
         {/* Back Button + Playlist Hero Header */}
-        <div className="hero-banner-card relative rounded-3xl overflow-hidden border border-amber-500/35 p-6 md:p-8 shadow-2xl bg-gradient-to-r from-[#25081E] via-[#3A0C2E] to-[#12071F]">
+        <div className="hero-banner-card relative rounded-3xl overflow-hidden border border-amber-500/35 p-4 sm:p-6 md:p-8 shadow-2xl bg-gradient-to-r from-[#25081E] via-[#3A0C2E] to-[#12071F]">
           <button
             type="button"
             onClick={() => {
@@ -122,7 +122,7 @@ export const PlaylistsView = () => {
               return (
                 <div
                   key={song.id}
-                  className={`p-3.5 rounded-2xl flex items-center justify-between gap-4 transition-all cursor-pointer group border ${
+                  className={`p-2.5 sm:p-3.5 rounded-2xl flex items-center justify-between gap-2.5 sm:gap-4 transition-all cursor-pointer group border ${
                     isSelected
                       ? 'active-song-row border-rose-500/50 shadow-md'
                       : 'glass-panel glass-panel-hover border-amber-500/20'
@@ -130,7 +130,7 @@ export const PlaylistsView = () => {
                 >
                   <div
                     onClick={() => playTrack(song, playlistSongs)}
-                    className="flex items-center gap-4 flex-1 min-w-0"
+                    className="flex items-center gap-2.5 sm:gap-4 flex-1 min-w-0"
                   >
                     <span className="text-xs font-mono font-bold text-slate-400 w-6 text-center shrink-0">
                       {idx + 1}
@@ -214,14 +214,14 @@ export const PlaylistsView = () => {
   }
 
   return (
-    <div className="p-6 md:p-8 space-y-6 max-w-7xl mx-auto pb-32 animate-fadeIn">
+    <div className="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 max-w-7xl mx-auto pb-32 animate-fadeIn">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-500/20 pb-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-600 text-white flex items-center justify-center shadow-lg">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-tr from-amber-500 to-rose-600 text-white flex items-center justify-center shadow-lg shrink-0">
             <ListMusic className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="font-heading font-extrabold text-2xl md:text-3xl text-white">
+            <h1 className="font-heading font-extrabold text-xl sm:text-2xl md:text-3xl text-white">
               Divine Playlists ({playlists.length})
             </h1>
             <p className="text-xs text-slate-400 font-medium">
@@ -231,7 +231,7 @@ export const PlaylistsView = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-5">
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-5">
         {playlists.map((pl) => {
           const fallback = getFallbackCover(pl.name);
           const count = songs.filter((s) => s.category === pl.name).length;

@@ -127,7 +127,7 @@ export const HomeView = () => {
   });
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto pb-32 animate-fadeIn">
+    <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-32 animate-fadeIn">
       
       {/* ── Brand Title Banner (Reference Image 2 Header) ── */}
       <div className="flex items-center justify-between gap-4">
@@ -147,19 +147,19 @@ export const HomeView = () => {
       </div>
 
       {/* ── Hero Slider Banner (Reference Image 2 Screen 2) ── */}
-      <div className="hero-banner-card relative rounded-3xl overflow-hidden border border-amber-500/35 p-6 md:p-8 min-h-[260px] flex flex-col justify-between shadow-2xl bg-gradient-to-r from-[#25081E] via-[#3A0C2E] to-[#12071F]">
+      <div className="hero-banner-card relative rounded-3xl overflow-hidden border border-amber-500/35 p-4 sm:p-6 md:p-8 min-h-[220px] sm:min-h-[260px] flex flex-col justify-between shadow-2xl bg-gradient-to-r from-[#25081E] via-[#3A0C2E] to-[#12071F]">
         {/* Glow Aura */}
         <div className="absolute -left-16 -top-16 w-64 h-64 bg-amber-500/20 rounded-full blur-3xl pointer-events-none" />
         <div className="absolute -right-16 -bottom-16 w-64 h-64 bg-rose-500/20 rounded-full blur-3xl pointer-events-none" />
 
         {/* Slide Content */}
-        <div key={currentSlide.id} className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-6 animate-fadeIn">
-          <div className="space-y-3 text-center md:text-left flex-1">
-            <span className="inline-block px-3.5 py-1 rounded-full bg-amber-400/25 text-amber-300 font-extrabold text-[10px] uppercase tracking-widest border border-amber-400/40">
+        <div key={currentSlide.id} className="relative z-10 flex flex-col-reverse sm:flex-row items-center justify-between gap-4 sm:gap-6 animate-fadeIn">
+          <div className="space-y-2.5 sm:space-y-3 text-center sm:text-left flex-1">
+            <span className="inline-block px-3 py-1 rounded-full bg-amber-400/25 text-amber-300 font-extrabold text-[10px] uppercase tracking-widest border border-amber-400/40">
               {currentSlide.badge}
             </span>
 
-            <h2 className="font-heading font-extrabold text-2xl md:text-4xl text-white leading-tight">
+            <h2 className="font-heading font-extrabold text-xl sm:text-2xl md:text-4xl text-white leading-tight">
               {currentSlide.title}
             </h2>
 
@@ -167,10 +167,10 @@ export const HomeView = () => {
               {currentSlide.subtitle}
             </p>
 
-            <div className="pt-2 flex justify-center md:justify-start">
+            <div className="pt-1.5 sm:pt-2 flex justify-center sm:justify-start">
               <button
                 onClick={currentSlide.onAction}
-                className="btn-primary btn-crimson text-xs md:text-sm py-3 px-8 cursor-pointer flex items-center gap-2 font-bold shadow-xl"
+                className="btn-primary btn-crimson text-xs md:text-sm py-2.5 sm:py-3 px-6 sm:px-8 cursor-pointer flex items-center gap-2 font-bold shadow-xl"
               >
                 {currentSlide.isPlayingAction ? (
                   <Pause className="w-4 h-4 fill-white" />
@@ -184,7 +184,7 @@ export const HomeView = () => {
           </div>
 
           {/* Artwork Card */}
-          <div className="w-40 h-40 md:w-48 md:h-48 rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-400/50 flex-shrink-0">
+          <div className="w-28 h-28 sm:w-36 sm:h-36 md:w-48 md:h-48 rounded-2xl overflow-hidden shadow-2xl border-2 border-amber-400/50 flex-shrink-0">
             <img 
               src={currentSlide.cover} 
               alt={currentSlide.title} 
@@ -306,7 +306,7 @@ export const HomeView = () => {
           )}
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 sm:gap-4">
           {exploreCollections.map((item, idx) => {
             const isActivePl = selectedCategory === item.cat;
             return (
@@ -374,7 +374,7 @@ export const HomeView = () => {
             return (
               <div
                 key={song.id}
-                className={`p-3.5 rounded-2xl flex items-center justify-between gap-4 transition-all cursor-pointer group border ${
+                className={`p-2.5 sm:p-3.5 rounded-2xl flex items-center justify-between gap-2.5 sm:gap-4 transition-all cursor-pointer group border ${
                   isSelected
                     ? 'active-song-row border-rose-500/50 shadow-md'
                     : 'glass-panel glass-panel-hover border-amber-500/20'
@@ -382,7 +382,7 @@ export const HomeView = () => {
               >
                 <div 
                   onClick={() => playTrack(song, filteredSongs)}
-                  className="flex items-center gap-4 flex-1 min-w-0"
+                  className="flex items-center gap-2.5 sm:gap-4 flex-1 min-w-0"
                 >
                   {isThisPlaying ? (
                     <div className="w-5 flex items-end justify-center gap-0.5 h-4 shrink-0">

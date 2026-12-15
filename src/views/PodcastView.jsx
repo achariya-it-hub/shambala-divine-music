@@ -6,28 +6,28 @@ export const PodcastView = () => {
   const { podcasts, playTrack, currentTrack, isPlaying } = useMusic();
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto pb-12 animate-fadeIn">
+    <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-36 md:pb-16 animate-fadeIn">
       {/* Header */}
       <div className="flex items-center gap-3">
-        <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-          <Podcast className="w-6 h-6" />
+        <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+          <Podcast className="w-5 h-5 sm:w-6 sm:h-6" />
         </div>
         <div>
-          <h2 className="font-heading font-extrabold text-3xl text-white">Spiritual Podcasts</h2>
-          <p className="text-slate-400 text-sm">Listen to Satsangs, scripture discussions, and mindful awakening talks</p>
+          <h2 className="font-heading font-extrabold text-xl sm:text-3xl text-white">Spiritual Podcasts</h2>
+          <p className="text-slate-400 text-xs sm:text-sm">Listen to Satsangs, scripture discussions, and mindful awakening talks</p>
         </div>
       </div>
 
       {/* Podcast Shows List */}
-      <div className="space-y-8">
+      <div className="space-y-6 sm:space-y-8">
         {podcasts.map((pod) => (
-          <div key={pod.id} className="glass-panel p-6 rounded-3xl border border-white/10 space-y-6">
+          <div key={pod.id} className="glass-panel p-4 sm:p-6 rounded-3xl border border-white/10 space-y-5 sm:space-y-6">
             {/* Show Header */}
-            <div className="flex flex-col sm:flex-row gap-6 items-start">
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-6 items-center sm:items-start text-center sm:text-left">
               <img 
                 src={pod.cover} 
                 alt={pod.title} 
-                className="w-32 h-32 rounded-2xl object-cover border border-amber-400/30 shadow-xl flex-shrink-0"
+                className="w-28 h-28 sm:w-32 sm:h-32 rounded-2xl object-cover border border-amber-400/30 shadow-xl flex-shrink-0"
               />
               <div className="space-y-2">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/20 text-purple-300 text-xs font-bold">
@@ -65,17 +65,17 @@ export const PodcastView = () => {
                   <div
                     key={ep.id}
                     onClick={() => playTrack(episodeAsTrack, [episodeAsTrack])}
-                    className="p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-between gap-4 cursor-pointer transition-all group"
+                    className="p-3 sm:p-4 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/5 flex items-center justify-between gap-3 sm:gap-4 cursor-pointer transition-all group"
                   >
-                    <div className="flex items-center gap-4">
-                      <button className="w-10 h-10 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform flex-shrink-0">
-                        {isThisPlaying ? <Pause className="w-5 h-5 fill-slate-950" /> : <Play className="w-5 h-5 fill-slate-950 ml-0.5" />}
+                    <div className="flex items-center gap-3 sm:gap-4 min-w-0">
+                      <button className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform flex-shrink-0">
+                        {isThisPlaying ? <Pause className="w-4 h-4 sm:w-5 sm:h-5 fill-slate-950" /> : <Play className="w-4 h-4 sm:w-5 sm:h-5 fill-slate-950 ml-0.5" />}
                       </button>
-                      <div>
-                        <h5 className="text-white font-bold text-sm group-hover:text-amber-300 transition-colors">
+                      <div className="min-w-0">
+                        <h5 className="text-white font-bold text-xs sm:text-sm group-hover:text-amber-300 transition-colors leading-snug">
                           {ep.title}
                         </h5>
-                        <div className="flex items-center gap-4 text-xs text-slate-400 mt-1 font-mono">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] sm:text-xs text-slate-400 mt-1 font-mono">
                           <span className="flex items-center gap-1">
                             <Clock className="w-3 h-3 text-amber-400" /> {ep.duration}
                           </span>

@@ -121,7 +121,7 @@ export const LiveStreamView = () => {
     (activeEvent?.videoUrl && (activeEvent.videoUrl.includes('youtube.com') || activeEvent.videoUrl.includes('youtu.be') || activeEvent.videoUrl.includes('cloudflarestream.com')));
 
   return (
-    <div className="p-6 md:p-8 space-y-6 max-w-5xl mx-auto pb-32 animate-fadeIn">
+    <div className="p-4 sm:p-6 md:p-8 space-y-5 sm:space-y-6 max-w-5xl mx-auto pb-36 animate-fadeIn">
       {/* ── Top Header Banner with Video / Audio Mode Switcher ── */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-amber-500/20 pb-4">
         <div className="flex items-center gap-3">
@@ -203,7 +203,7 @@ export const LiveStreamView = () => {
       </div>
 
       {/* ── Main Live Video / Audio Stage Card ── */}
-      <div className="glass-panel p-5 md:p-6 rounded-3xl border border-amber-500/30 space-y-4 shadow-2xl">
+      <div className="glass-panel p-3.5 sm:p-5 md:p-6 rounded-3xl border border-amber-500/30 space-y-4 shadow-2xl">
         <div
           ref={videoContainerRef}
           className="relative aspect-video rounded-2xl overflow-hidden shadow-2xl border border-amber-500/40 bg-black group"
@@ -333,10 +333,10 @@ export const LiveStreamView = () => {
       </div>
 
       {/* ── Sub-Navigation Tabs: Live Satsang Chat vs Event Schedule ── */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2 sm:gap-3">
         <button
           onClick={() => setActiveTab('chat')}
-          className={`flex-1 py-2.5 rounded-full font-extrabold text-xs md:text-sm transition-all cursor-pointer ${
+          className={`flex-1 py-2.5 px-3 rounded-full font-extrabold text-xs md:text-sm transition-all cursor-pointer truncate ${
             activeTab === 'chat'
               ? 'pill-solar-yellow text-slate-950 shadow-md'
               : 'bg-white/10 text-slate-300 border border-amber-500/25 hover:bg-white/15'
@@ -346,19 +346,20 @@ export const LiveStreamView = () => {
         </button>
         <button
           onClick={() => setActiveTab('schedule')}
-          className={`flex-1 py-2.5 rounded-full font-extrabold text-xs md:text-sm transition-all cursor-pointer ${
+          className={`flex-1 py-2.5 px-3 rounded-full font-extrabold text-xs md:text-sm transition-all cursor-pointer truncate ${
             activeTab === 'schedule'
               ? 'pill-solar-yellow text-slate-950 shadow-md'
               : 'bg-white/10 text-slate-300 border border-amber-500/25 hover:bg-white/15'
           }`}
         >
-          📅 Spiritual Video Event Schedule
+          <span className="sm:hidden">📅 Event Schedule</span>
+          <span className="hidden sm:inline">📅 Spiritual Video Event Schedule</span>
         </button>
       </div>
 
       {/* ── Tab Content ── */}
       {activeTab === 'chat' ? (
-        <div className="glass-panel p-5 rounded-3xl border border-amber-500/25 flex flex-col justify-between h-[420px] shadow-xl">
+        <div className="glass-panel p-4 sm:p-5 rounded-3xl border border-amber-500/25 flex flex-col justify-between h-[340px] sm:h-[420px] shadow-xl">
           {/* Chat Messages */}
           <div className="overflow-y-auto space-y-3.5 pr-2 scrollbar-none flex-1">
             {liveFeed.chatMessages.map((msg) => (

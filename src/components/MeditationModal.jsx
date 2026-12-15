@@ -29,7 +29,7 @@ export const MeditationModal = () => {
   const formattedTime = `${minutes < 10 ? '0' + minutes : minutes}:${seconds < 10 ? '0' + seconds : seconds}`;
 
   return (
-    <div className="meditation-overlay fixed inset-0 z-50 bg-[#06050b]/95 backdrop-blur-3xl flex flex-col items-center justify-between p-6 md:p-8 text-center animate-fadeIn">
+    <div className="meditation-overlay fixed inset-0 z-50 bg-[#06050b]/95 backdrop-blur-3xl overflow-y-auto flex flex-col items-center justify-between p-4 sm:p-6 md:p-8 text-center animate-fadeIn">
       {/* Background Pulse Aura */}
       <div className="absolute w-[600px] h-[600px] rounded-full bg-gradient-to-r from-amber-500/20 via-purple-600/10 to-cyan-500/20 blur-3xl animate-pulse-aura pointer-events-none" />
 
@@ -57,10 +57,10 @@ export const MeditationModal = () => {
         </div>
 
         {/* Circular Countdown Timer & Artwork */}
-        <div className="relative w-56 h-56 md:w-64 md:h-64 flex items-center justify-center">
+        <div className="relative w-44 h-44 sm:w-56 sm:h-56 md:w-64 md:h-64 flex items-center justify-center">
           <div className="absolute inset-0 rounded-full border-4 border-amber-400/20 animate-spin-slow" />
           <div className="absolute inset-2 rounded-full border-2 border-dashed border-amber-400/40" />
-          <div className="w-44 h-44 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-amber-400 shadow-2xl shadow-amber-500/30">
+          <div className="w-36 h-36 sm:w-44 sm:h-44 md:w-52 md:h-52 rounded-full overflow-hidden border-4 border-amber-400 shadow-2xl shadow-amber-500/30">
             <img 
               src={activeMeditationTrack.cover || activeMeditationTrack.coverUrl} 
               alt={activeMeditationTrack.title}

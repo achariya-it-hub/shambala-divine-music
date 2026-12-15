@@ -21,7 +21,7 @@ export const MobileNav = () => {
   ];
 
   return (
-    <nav className="mobile-nav md:hidden fixed bottom-0 left-0 right-0 h-16 flex items-center justify-around z-40 px-2 shadow-2xl border-t border-amber-500/20 bg-white/95 backdrop-blur-xl">
+    <nav className="mobile-nav md:hidden fixed bottom-0 left-0 right-0 min-h-[62px] pb-[env(safe-area-inset-bottom)] flex items-center justify-around z-40 px-1 shadow-2xl border-t border-amber-500/25 backdrop-blur-xl">
       {navItems.map((item) => {
         const Icon = item.icon;
         const isActive = currentView === item.id;
@@ -30,25 +30,25 @@ export const MobileNav = () => {
           <button
             key={item.id}
             onClick={() => setCurrentView(item.id)}
-            className={`flex flex-col items-center justify-center flex-1 py-1 transition-all relative cursor-pointer ${
-              isActive ? 'text-amber-500 font-extrabold' : 'text-slate-400 hover:text-slate-600'
+            className={`flex flex-col items-center justify-center flex-1 min-w-0 py-1.5 px-0.5 transition-all relative cursor-pointer ${
+              isActive ? 'text-amber-400 font-extrabold' : 'text-slate-400 hover:text-amber-400'
             }`}
           >
             <div className="relative flex flex-col items-center">
-              <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110 text-amber-500' : 'text-slate-400'}`} />
+              <Icon className={`w-5 h-5 transition-transform ${isActive ? 'scale-110 text-amber-400' : 'text-slate-400'}`} />
               {item.badge && (
-                <span className="absolute -top-1 -right-2 text-[9px] font-black px-1.5 py-0.2 bg-rose-500 text-white rounded-full">
+                <span className="absolute -top-1.5 -right-2.5 text-[8px] leading-none font-black px-1 py-0.5 bg-rose-600 text-white rounded-full shadow">
                   {item.badge}
                 </span>
               )}
             </div>
-            <span className={`text-[10px] tracking-tight mt-1 font-bold ${isActive ? 'text-amber-500' : 'text-slate-400'}`}>
+            <span className={`text-[10px] tracking-tight mt-1 font-bold truncate max-w-full ${isActive ? 'text-amber-400' : 'text-slate-400'}`}>
               {item.label}
             </span>
 
             {/* Golden Active Indicator Line */}
             {isActive && (
-              <span className="absolute bottom-0 w-6 h-1 rounded-full bg-amber-400 shadow-sm" />
+              <span className="absolute bottom-0.5 w-5 h-1 rounded-full bg-amber-400 shadow-sm" />
             )}
           </button>
         );

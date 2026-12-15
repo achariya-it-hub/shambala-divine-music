@@ -14,16 +14,16 @@ export const OfflineManager = () => {
   } = useMusic();
 
   return (
-    <div className="p-6 md:p-8 space-y-8 max-w-7xl mx-auto pb-12 animate-fadeIn">
+    <div className="p-4 sm:p-6 md:p-8 space-y-6 sm:space-y-8 max-w-7xl mx-auto pb-36 md:pb-16 animate-fadeIn">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400">
-            <Download className="w-6 h-6" />
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 shrink-0">
+            <Download className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <div>
-            <h2 className="font-heading font-extrabold text-3xl text-white">Offline Divine Library</h2>
-            <p className="text-slate-400 text-sm">Tracks cached directly in IndexedDB for internet-free listening</p>
+            <h2 className="font-heading font-extrabold text-xl sm:text-3xl text-white">Offline Divine Library</h2>
+            <p className="text-slate-400 text-xs sm:text-sm">Tracks cached directly in IndexedDB for internet-free listening</p>
           </div>
         </div>
 
