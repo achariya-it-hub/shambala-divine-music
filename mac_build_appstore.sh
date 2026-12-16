@@ -48,11 +48,19 @@ fi
 echo "✅ CocoaPods found: $(pod --version)"
 
 # 4. Pull latest changes & build iOS workspace
+echo "🔄 Pulling latest v1.2.0+13 updates from GitHub..."
+git pull origin main || true
+
 cd "$SCRIPT_DIR/shambala_flutter"
 echo "🔄 Fetching Flutter packages & precaching iOS artifacts..."
 flutter clean
 flutter pub get
 flutter precache --ios
+
+echo "📦 Installing CocoaPods in ios/..."
+cd "$SCRIPT_DIR/shambala_flutter/ios"
+pod install
+cd "$SCRIPT_DIR/shambala_flutter"
 
 echo "🔨 Generating iOS Release Pods & Workspace (v1.2.0 build 13)..."
 flutter build ios --release --no-codesign --build-name=1.2.0 --build-number=13

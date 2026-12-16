@@ -89,7 +89,7 @@ final List<Song> initialSongs = [
     duration: '28:45',
     durationSec: 1725,
     coverUrl: 'https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'http://xmenschool.com/music_app/songlist/songs/songuploads/1%20Mahalakshmi%20Tapas.mp3',
+    audioUrl: 'https://music.happyshambala.org/xmen_media/songlist/songs/songuploads/1%20Mahalakshmi%20Tapas.mp3',
     plays: '248.5K',
     isLiked: true,
     lyrics: '''Om Shree Mahalakshmyai Namaha
@@ -108,7 +108,7 @@ Salutations to Goddess Mahalakshmi, the embodiment of cosmic abundance, divine g
     duration: '18:32',
     durationSec: 1112,
     coverUrl: 'https://images.unsplash.com/photo-1545205597-3d9d02c29597?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'http://xmenschool.com/music_app/songlist/songs/songuploads/10.Ganesha%20Tapas.mp3',
+    audioUrl: 'https://music.happyshambala.org/xmen_media/songlist/songs/songuploads/10.Ganesha%20Tapas.mp3',
     plays: '194.2K',
     isLiked: true,
     lyrics: '''Vakratunda Mahakaya Surya Koti Samaprabha
@@ -126,7 +126,7 @@ O Lord Ganesha with a curved trunk and mighty body, whose brilliance equals ten 
     duration: '19:40',
     durationSec: 1180,
     coverUrl: 'https://images.unsplash.com/photo-1518241353330-0f7941c2d9b5?auto=format&fit=crop&w=800&q=80',
-    audioUrl: 'http://xmenschool.com/music_app/songlist/songs/songuploads/100%20Ganesh%20Tapas.mp3',
+    audioUrl: 'https://music.happyshambala.org/xmen_media/songlist/songs/songuploads/100%20Ganesh%20Tapas.mp3',
     plays: '312.8K',
     isLiked: false,
     lyrics: '''Om Vinayakaya Namaha • Om Vighnarajaya Namaha • Om Ganadhayakshaya Namaha

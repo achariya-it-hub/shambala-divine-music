@@ -10,11 +10,11 @@ on:
       build_name:
         description: 'Marketing Version (CFBundleShortVersionString)'
         required: false
-        default: '1.1.1'
+        default: '1.2.0'
       build_number:
         description: 'Build Number (CFBundleVersion — increment each upload)'
         required: false
-        default: '12'
+        default: '13'
 
 jobs:
   build_and_upload_ios:
@@ -97,7 +97,7 @@ jobs:
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           TARGET_BUNDLE_ID: ${{ github.event.inputs.bundle_id || secrets.IOS_BUNDLE_ID || 'com.shambala.divine.shambalaFlutter' }}
-          BUILD_NAME: ${{ github.event.inputs.build_name || '1.1.1' }}
+          BUILD_NAME: ${{ github.event.inputs.build_name || '1.2.0' }}
           BUILD_NUMBER: ${{ github.event.inputs.build_number || github.run_number }}
         run: |
           cat <<EOF > $RUNNER_TEMP/ExportOptions.plist
@@ -150,8 +150,8 @@ jobs:
         if: steps.check_secrets.outputs.signed == 'false'
         working-directory: shambala_flutter
         env:
-          BUILD_NAME: ${{ github.event.inputs.build_name || '1.1.1' }}
-          BUILD_NUMBER: ${{ github.event.inputs.build_number || '12' }}
+          BUILD_NAME: ${{ github.event.inputs.build_name || '1.2.0' }}
+          BUILD_NUMBER: ${{ github.event.inputs.build_number || '13' }}
         run: |
           flutter build ios --release --no-codesign --build-name="$BUILD_NAME" --build-number="$BUILD_NUMBER"
           mkdir -p build/ios/ipa/Payload

@@ -1,4 +1,4 @@
-# Apple App Store Connect — Copy-Paste Submission Guide (`v1.1.1` Build `12`)
+# Apple App Store Connect — Copy-Paste Submission Guide (`v1.2.0` Build `13`)
 
 ## 1. Ready-to-Upload Apple Screenshots (Inside This Folder)
 - **iPhone 6.7" / 6.9" Display (`1290 × 2796` RGB 24-bit PNGs — Mandatory)**: `appstore_assets/iphone_6.7_1290x2796/`
@@ -54,6 +54,9 @@ Awaken your inner peace with Happy Shambala (Awakening Avadhanies) — a 100% fr
 Whether you seek morning Vedic chants, sacred Mahalakshmi and Ganesha Tapas, 432Hz/528Hz healing soundscapes, or a synchronized daily meditation habit, Happy Shambala brings timeless spiritual vibrations right to your iPhone and iPad.
 
 KEY FEATURES:
+
+• 23 Sacred Devotional Playlists & 995+ Divine Tracks
+Explore curated playlists for Muruga, Mahalakshmi, Ganesh, Vishnu, Maia, AOM, Garba Vidya, Lakshmi Vaibhogam, Maha Shambala, Master Guidance, Hooponopono, Mantras, Instruments, Sleep, and Relaxation — with instant playlist & mantra search.
 
 • Daily 12:00 Noon Global Meditation
 Join seekers worldwide every day at 12:00 PM for a 6-minute divine sound meditation dedicated to each weekday's sacred mantra (Monday Om 108 Chants, Tuesday Krishna Flute, Wednesday Shiva Tandava, Thursday Guru Chants, Friday Divine Mother Shakti, Saturday 432Hz Chakra Alignment, and Sunday Surya Gayatri).

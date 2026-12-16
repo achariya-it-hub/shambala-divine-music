@@ -231,17 +231,17 @@ class MusicProvider extends ChangeNotifier with WidgetsBindingObserver {
           }
         })
         .join('/');
-    return '$prefix$encodedRel';
+    return 'https://music.happyshambala.org/xmen_media/$encodedRel';
   }
 
-  /// Silently syncs any newly added playlists or songs from the live backend on startup
+  /// Silently syncs any newly added playlists or songs from the live HTTPS backend on startup
   Future<void> _syncLiveRemoteCatalog() async {
     try {
       final dio = Dio(BaseOptions(
         connectTimeout: const Duration(seconds: 10),
         receiveTimeout: const Duration(seconds: 15),
       ));
-      final plRes = await dio.get('http://xmenschool.com/music_app/playlist/fetch_playlist.php');
+      final plRes = await dio.get('https://music.happyshambala.org/xmen_api/playlist/fetch_playlist.php');
       final plData = plRes.data;
       if (plData is! Map || plData['status'] != 'success' || plData['data'] is! List) return;
 
@@ -264,7 +264,7 @@ class MusicProvider extends ChangeNotifier with WidgetsBindingObserver {
 
         // Fetch playlist songs if it's a brand-new playlist or check for newly uploaded tracks
         final sRes = await dio.get(
-          'http://xmenschool.com/music_app/songlist/fetch_song.php',
+          'https://music.happyshambala.org/xmen_api/songlist/fetch_song.php',
           queryParameters: {'playlist_id': plIdNum},
         );
         final sData = sRes.data;
